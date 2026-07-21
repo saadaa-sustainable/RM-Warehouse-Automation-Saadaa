@@ -12,7 +12,6 @@
       --muted: #7B756B;
       --accent: #B45309;
       --accent-strong: #92400E;
-      --border: #E7E2D8;
     }
     * { box-sizing: border-box; }
     html, body { height: 100%; }
@@ -21,15 +20,16 @@
       font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       background: var(--bg);
       color: var(--text);
-      display: flex;
-      align-items: center;
-      justify-content: center;
     }
     .splash {
+      position: fixed; inset: 0; z-index: 10;
       display: flex; flex-direction: column;
-      align-items: center; gap: 14px;
+      align-items: center; justify-content: center; gap: 14px;
       text-align: center; padding: 24px;
+      background: var(--bg);
+      transition: opacity 0.3s ease;
     }
+    .splash.hide { opacity: 0; pointer-events: none; }
     .logo {
       width: 58px; height: 58px; border-radius: 15px;
       background: var(--text); color: #FDFBF7;
@@ -55,35 +55,67 @@
     .btn:hover { background: var(--accent-strong); }
     .links { font-size: 12px; color: var(--muted); }
     .links a { color: var(--accent); }
+    iframe {
+      position: fixed; inset: 0;
+      width: 100%; height: 100%;
+      border: none;
+    }
   </style>
 </head>
 <body>
-  <div class="splash">
+  <div class="splash" id="splash">
     <div class="logo">RM</div>
     <div>
       <div class="title">Workflow Optimiser</div>
       <div class="sub">Saadaa</div>
     </div>
     <div class="spinner" id="spin"></div>
-    <div class="note" id="note">Opening the app…</div>
-    <a class="btn" id="openBtn" href="https://script.google.com/macros/s/AKfycby91myoujA_yCcNBnXBlYEu83JWQxhOl02rZ6-h0oeDXyq9RDGBxF8C39t0SGmZFoGb/exec" style="display:none;">Open Workflow Optimiser</a>
+    <div class="note" id="note">Loading the app…</div>
+    <a class="btn" id="openBtn" href="#" style="display:none;">Open Workflow Optimiser</a>
     <div class="links"><a href="./docs.html">Project docs</a></div>
   </div>
 
   <script>
-    // Redirect top-level to the Apps Script app — avoids the iframe third-party
-    // cookie problem that breaks Google sign-in on mobile / in-app browsers.
     var APP_URL = "https://script.google.com/macros/s/AKfycby91myoujA_yCcNBnXBlYEu83JWQxhOl02rZ6-h0oeDXyq9RDGBxF8C39t0SGmZFoGb/exec";
-    setTimeout(function () { window.location.replace(APP_URL); }, 400);
-    // If something blocks the redirect, surface a manual button
-    setTimeout(function () {
-      var b = document.getElementById("openBtn");
-      var s = document.getElementById("spin");
-      var n = document.getElementById("note");
-      if (b) b.style.display = "inline-flex";
-      if (s) s.style.display = "none";
-      if (n) n.textContent = "If the app did not open automatically:";
-    }, 3500);
+    document.getElementById("openBtn").href = APP_URL;
+
+    // Mobile browsers and in-app webviews block third-party cookies inside
+    // iframes, which breaks Google sign-in for the embedded app. There we must
+    // redirect top-level. Desktop keeps the embedded experience (URL stays here).
+    var ua = navigator.userAgent || "";
+    var isMobileOrWebview =
+      /Android|iPhone|iPad|iPod|Mobile|wv\)|FBAN|FBAV|Instagram|Line\/|GSA\//i.test(ua) ||
+      (navigator.maxTouchPoints || 0) > 1;
+
+    if (isMobileOrWebview) {
+      document.getElementById("note").textContent = "Opening the app…";
+      setTimeout(function () { window.location.replace(APP_URL); }, 300);
+      // Fallback button if the redirect is blocked
+      setTimeout(function () {
+        document.getElementById("openBtn").style.display = "inline-flex";
+        document.getElementById("spin").style.display = "none";
+        document.getElementById("note").textContent = "If the app did not open automatically:";
+      }, 3000);
+    } else {
+      // Desktop: embed the app — address bar stays on this site
+      var frame = document.createElement("iframe");
+      frame.src = APP_URL;
+      frame.title = "Workflow Optimiser — SAADAA";
+      frame.allow = "fullscreen";
+      frame.onload = function () {
+        document.getElementById("splash").classList.add("hide");
+      };
+      document.body.appendChild(frame);
+      // If the embed doesn't load (cookies blocked etc.), offer direct open
+      setTimeout(function () {
+        var splash = document.getElementById("splash");
+        if (!splash.classList.contains("hide")) {
+          document.getElementById("openBtn").style.display = "inline-flex";
+          document.getElementById("spin").style.display = "none";
+          document.getElementById("note").textContent = "Taking too long? Open directly:";
+        }
+      }, 6000);
+    }
   </script>
 </body>
 </html>
