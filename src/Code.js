@@ -37,6 +37,10 @@ const FOLDER_PO_DOCS   = '1y19dathoCauwX08JTuI-NxJD9qIC2gyA';
 const MR_COUNTER_COL = 16;
 const MR_COUNTER_HEADER = 'Counter';
 
+// Google Sign-In (OAuth client from GCP project "RM Dashboard WO").
+// Client IDs are public by design — only used to verify token audience.
+const GOOGLE_CLIENT_ID = '598563218741-4vui54o8g9kju2hl3segg28pe4kiidth.apps.googleusercontent.com';
+
 
 // ==========================
 // WEB APP ENTRY (OPTIMIZED FOR SPEED)
@@ -113,9 +117,45 @@ function lookupUserInVendorMaster_(email) {
 }
 
 // ==========================
-// MANUAL VENDOR LOGIN (Secure & Easy)
+// GOOGLE SIGN-IN (verified identity for external vendors)
 // ==========================
-function loginVendor(emailInput) {
+// Frontend sends the Google ID token from the sign-in popup. We verify it with
+// Google's tokeninfo endpoint (validates signature + expiry server-side), check
+// it was issued for THIS app (aud), then apply the normal access rules.
+function loginWithGoogle(idToken) {
+  if (!idToken) {
+    return { success: false, message: "Missing Google credential. Please try signing in again." };
+  }
+
+  let info;
+  try {
+    const resp = UrlFetchApp.fetch(
+      "https://oauth2.googleapis.com/tokeninfo?id_token=" + encodeURIComponent(idToken),
+      { muteHttpExceptions: true }
+    );
+    if (resp.getResponseCode() !== 200) {
+      return { success: false, message: "Google sign-in could not be verified. Please try again." };
+    }
+    info = JSON.parse(resp.getContentText());
+  } catch (e) {
+    return { success: false, message: "Google verification failed: " + e };
+  }
+
+  if (info.aud !== GOOGLE_CLIENT_ID) {
+    return { success: false, message: "Sign-in came from an unrecognised app." };
+  }
+  if (String(info.email_verified) !== "true" || !info.email) {
+    return { success: false, message: "This Google account's email is not verified." };
+  }
+
+  // Email is now cryptographically verified — apply the normal access rules
+  return loginVendorByEmail_(info.email);
+}
+
+// ==========================
+// ACCESS RULES BY EMAIL (internal — only called with a VERIFIED email)
+// ==========================
+function loginVendorByEmail_(emailInput) {
   const cleanEmail = String(emailInput || "").toLowerCase().trim();
   
   // 1. Check if email exists in Master Sheet

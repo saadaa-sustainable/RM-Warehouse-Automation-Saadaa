@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Signing in… — Workflow Optimiser</title>
+  <style>
+    body {
+      margin: 0; min-height: 100vh;
+      display: flex; align-items: center; justify-content: center;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: #F6F3EC; color: #7B756B; font-size: 14px;
+    }
+  </style>
+</head>
+<body>
+  <div id="msg">Completing sign-in…</div>
+  <script>
+    // Google redirects here with #id_token=... after sign-in.
+    // Relay the token to the window that opened this popup, then close.
+    (function () {
+      var params = new URLSearchParams((window.location.hash || "").replace(/^#/, ""));
+      var idToken = params.get("id_token");
+      // Clear the token from the address bar immediately
+      try { history.replaceState(null, "", window.location.pathname); } catch (e) {}
+
+      if (idToken && window.opener) {
+        window.opener.postMessage({ type: "gauth", idToken: idToken }, "*");
+        document.getElementById("msg").textContent = "Signed in. You can close this window.";
+        setTimeout(function () { window.close(); }, 400);
+      } else {
+        document.getElementById("msg").textContent =
+          "Sign-in could not be completed. Close this window and try again from the app.";
+      }
+    })();
+  </script>
+</body>
+</html>
