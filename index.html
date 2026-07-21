@@ -11,6 +11,7 @@
       --text: #1C1917;
       --muted: #7B756B;
       --accent: #B45309;
+      --accent-strong: #92400E;
       --border: #E7E2D8;
     }
     * { box-sizing: border-box; }
@@ -20,24 +21,23 @@
       font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       background: var(--bg);
       color: var(--text);
+      display: flex;
+      align-items: center;
+      justify-content: center;
     }
-    .loader {
-      position: fixed; inset: 0;
+    .splash {
       display: flex; flex-direction: column;
-      align-items: center; justify-content: center; gap: 14px;
-      background: var(--bg);
-      z-index: 10;
-      transition: opacity 0.3s ease;
+      align-items: center; gap: 14px;
+      text-align: center; padding: 24px;
     }
-    .loader.hide { opacity: 0; pointer-events: none; }
     .logo {
-      width: 54px; height: 54px; border-radius: 14px;
+      width: 58px; height: 58px; border-radius: 15px;
       background: var(--text); color: #FDFBF7;
       display: flex; align-items: center; justify-content: center;
-      font-weight: 800; font-size: 20px;
+      font-weight: 800; font-size: 21px;
     }
-    .loader-title { font-weight: 750; font-size: 16px; }
-    .loader-sub { font-size: 11px; color: var(--muted); letter-spacing: 0.16em; text-transform: uppercase; }
+    .title { font-weight: 750; font-size: 17px; }
+    .sub { font-size: 11px; color: var(--muted); letter-spacing: 0.16em; text-transform: uppercase; }
     .spinner {
       width: 30px; height: 30px; border-radius: 999px;
       border: 3px solid rgba(168, 161, 150, 0.35);
@@ -45,33 +45,45 @@
       animation: spin 0.9s linear infinite;
     }
     @keyframes spin { to { transform: rotate(360deg); } }
-    .fallback { font-size: 12.5px; color: var(--muted); margin-top: 8px; }
-    .fallback a { color: var(--accent); }
-    iframe {
-      position: fixed; inset: 0;
-      width: 100%; height: 100%;
-      border: none;
+    .note { font-size: 13px; color: var(--muted); }
+    .btn {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 10px 18px; border-radius: 10px;
+      background: var(--accent); color: #FDFBF7;
+      font-size: 14px; font-weight: 700; text-decoration: none;
     }
+    .btn:hover { background: var(--accent-strong); }
+    .links { font-size: 12px; color: var(--muted); }
+    .links a { color: var(--accent); }
   </style>
 </head>
 <body>
-  <div class="loader" id="loader">
+  <div class="splash">
     <div class="logo">RM</div>
-    <div class="loader-title">Workflow Optimiser</div>
-    <div class="loader-sub">Saadaa</div>
-    <div class="spinner"></div>
-    <div class="fallback">
-      Taking too long?
-      <a href="https://script.google.com/macros/s/AKfycby91myoujA_yCcNBnXBlYEu83JWQxhOl02rZ6-h0oeDXyq9RDGBxF8C39t0SGmZFoGb/exec">Open the app directly</a>
-      &nbsp;·&nbsp; <a href="./docs.html">Project docs</a>
+    <div>
+      <div class="title">Workflow Optimiser</div>
+      <div class="sub">Saadaa</div>
     </div>
+    <div class="spinner" id="spin"></div>
+    <div class="note" id="note">Opening the app…</div>
+    <a class="btn" id="openBtn" href="https://script.google.com/macros/s/AKfycby91myoujA_yCcNBnXBlYEu83JWQxhOl02rZ6-h0oeDXyq9RDGBxF8C39t0SGmZFoGb/exec" style="display:none;">Open Workflow Optimiser</a>
+    <div class="links"><a href="./docs.html">Project docs</a></div>
   </div>
 
-  <iframe
-    src="https://script.google.com/macros/s/AKfycby91myoujA_yCcNBnXBlYEu83JWQxhOl02rZ6-h0oeDXyq9RDGBxF8C39t0SGmZFoGb/exec"
-    title="Workflow Optimiser — SAADAA"
-    allowfullscreen="true"
-    onload="document.getElementById('loader').classList.add('hide')">
-  </iframe>
+  <script>
+    // Redirect top-level to the Apps Script app — avoids the iframe third-party
+    // cookie problem that breaks Google sign-in on mobile / in-app browsers.
+    var APP_URL = "https://script.google.com/macros/s/AKfycby91myoujA_yCcNBnXBlYEu83JWQxhOl02rZ6-h0oeDXyq9RDGBxF8C39t0SGmZFoGb/exec";
+    setTimeout(function () { window.location.replace(APP_URL); }, 400);
+    // If something blocks the redirect, surface a manual button
+    setTimeout(function () {
+      var b = document.getElementById("openBtn");
+      var s = document.getElementById("spin");
+      var n = document.getElementById("note");
+      if (b) b.style.display = "inline-flex";
+      if (s) s.style.display = "none";
+      if (n) n.textContent = "If the app did not open automatically:";
+    }, 3500);
+  </script>
 </body>
 </html>
