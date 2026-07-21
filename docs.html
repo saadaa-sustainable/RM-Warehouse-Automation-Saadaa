@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Docs — Workflow Optimiser · SAADAA</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%231C1917'/%3E%3Ctext x='50' y='66' font-size='44' font-weight='bold' font-family='system-ui' fill='%23FDFBF7' text-anchor='middle'%3ERM%3C/text%3E%3C/svg%3E" />
+  <script src="https://cdn.jsdelivr.net/npm/marked@12/marked.min.js"></script>
+  <style>
+    :root {
+      --bg: #F6F3EC;
+      --panel: #FBFAF6;
+      --card: #FFFFFF;
+      --border: #E7E2D8;
+      --border-soft: #EFEAE0;
+      --text: #1C1917;
+      --muted: #7B756B;
+      --faint: #A8A196;
+      --accent: #B45309;
+      --accent-strong: #92400E;
+      --accent-soft: #FDF1E3;
+      --accent-border: #F2D9B8;
+      --ink: #1C1917;
+      --ok: #15803D;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+    .topbar {
+      display: flex; justify-content: space-between; align-items: center; gap: 12px;
+      padding: 14px 26px;
+      background: var(--panel);
+      border-bottom: 1px solid var(--border);
+      position: sticky; top: 0; z-index: 5;
+      flex-wrap: wrap;
+    }
+    .brand { display: flex; gap: 10px; align-items: center; }
+    .brand-logo {
+      width: 36px; height: 36px; border-radius: 10px;
+      background: var(--ink); color: #FDFBF7;
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 800; font-size: 13px;
+    }
+    .brand-name { font-weight: 750; font-size: 14px; line-height: 1.2; }
+    .brand-sub { font-size: 10px; color: var(--faint); letter-spacing: 0.16em; text-transform: uppercase; }
+    .actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    .btn {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 8px 14px; border-radius: 10px;
+      background: var(--accent); color: #FDFBF7;
+      font-size: 13px; font-weight: 700; text-decoration: none;
+      border: none; cursor: pointer;
+    }
+    .btn:hover { background: var(--accent-strong); }
+    .btn-ghost {
+      background: transparent; color: var(--muted);
+      border: 1px solid var(--border);
+    }
+    .btn-ghost:hover { background: #F1EDE3; color: var(--text); }
+    .tabs {
+      display: inline-flex; background: #F1EDE3; border-radius: 999px;
+      padding: 3px; border: 1px solid var(--border); gap: 2px;
+      margin: 18px auto 0;
+    }
+    .tab-wrap { display: flex; justify-content: center; }
+    .tab {
+      border: none; background: transparent; cursor: pointer;
+      padding: 8px 16px; border-radius: 999px;
+      font-size: 13px; font-weight: 650; color: var(--muted);
+      font-family: inherit;
+    }
+    .tab.active { background: var(--card); color: var(--text); box-shadow: 0 1px 3px rgba(28,25,23,.12); }
+    .page { max-width: 900px; margin: 0 auto; padding: 18px 20px 60px; }
+    .doc {
+      background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+      padding: 28px 32px; box-shadow: 0 1px 2px rgba(28,25,23,.04);
+      overflow-x: auto;
+    }
+    .doc h1 { font-size: 26px; margin-top: 0; letter-spacing: -0.01em; }
+    .doc h2 { font-size: 19px; margin-top: 30px; padding-bottom: 6px; border-bottom: 1px solid var(--border-soft); }
+    .doc h3 { font-size: 15.5px; margin-top: 22px; }
+    .doc p, .doc li { font-size: 14px; line-height: 1.65; }
+    .doc a { color: var(--accent); }
+    .doc code {
+      background: #F4F1EA; border: 1px solid var(--border-soft);
+      border-radius: 5px; padding: 1.5px 5px; font-size: 12.5px;
+    }
+    .doc pre {
+      background: #1C1917; color: #F5F1E8; border-radius: 10px;
+      padding: 14px 16px; overflow-x: auto;
+    }
+    .doc pre code { background: transparent; border: none; color: inherit; font-size: 12.5px; }
+    .doc table { border-collapse: collapse; width: 100%; font-size: 13px; }
+    .doc th, .doc td { border: 1px solid var(--border); padding: 7px 10px; text-align: left; }
+    .doc th { background: #FAF7F0; font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); }
+    .doc blockquote {
+      margin: 0; padding: 8px 14px; border-left: 3px solid var(--accent-border);
+      background: var(--accent-soft); border-radius: 0 8px 8px 0; color: var(--accent-strong);
+    }
+    .loading { text-align: center; color: var(--muted); padding: 40px; font-size: 13px; }
+    @media (max-width: 640px) {
+      .doc { padding: 18px; }
+      .topbar { padding: 12px 14px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <div class="brand">
+      <div class="brand-logo">RM</div>
+      <div>
+        <div class="brand-name">Workflow Optimiser</div>
+        <div class="brand-sub">Saadaa · Docs</div>
+      </div>
+    </div>
+    <div class="actions">
+      <a class="btn btn-ghost" href="https://github.com/saadaa-sustainable/RM-Warehouse-Automation-Saadaa">GitHub</a>
+      <a class="btn" href="./index.html">Open App</a>
+    </div>
+  </div>
+
+  <div class="page">
+    <div class="doc" id="doc"><div class="loading">Loading…</div></div>
+  </div>
+
+  <script>
+    const docEl = document.getElementById("doc");
+
+    (async function () {
+      try {
+        const res = await fetch("./README.md", { cache: "no-cache" });
+        if (!res.ok) throw new Error(res.status + " " + res.statusText);
+        docEl.innerHTML = marked.parse(await res.text());
+      } catch (e) {
+        docEl.innerHTML = '<div class="loading">Could not load README.md — ' + e.message + '</div>';
+      }
+    })();
+  </script>
+</body>
+</html>

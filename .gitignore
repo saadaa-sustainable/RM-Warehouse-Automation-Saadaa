@@ -1,0 +1,6 @@
+.DS_Store
+.docs-extract-rm-technical.txt
+node_modules/
+ARCHITECTURE.md
+CHANGELOG.md
+CLAUDE.md

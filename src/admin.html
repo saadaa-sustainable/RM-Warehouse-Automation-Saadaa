@@ -1,0 +1,1023 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+  <base target="_top" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <style>
+    :root {
+      --bg: #F6F3EC;
+      --panel: #FBFAF6;
+      --card: #FFFFFF;
+      --border: #E7E2D8;
+      --border-soft: #EFEAE0;
+      --text: #1C1917;
+      --muted: #7B756B;
+      --faint: #A8A196;
+      --accent: #B45309;
+      --accent-strong: #92400E;
+      --accent-soft: #FDF1E3;
+      --accent-border: #F2D9B8;
+      --ink: #1C1917;
+      --ok: #15803D;
+      --ok-soft: #E8F7EE;
+      --danger: #B91C1C;
+      --danger-soft: #FDECEC;
+      --radius: 12px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    #app { min-height: 100vh; }
+
+    /* ---------- App shell ---------- */
+    .shell { display: flex; min-height: 100vh; }
+
+    .sidenav {
+      width: 248px;
+      flex: 0 0 248px;
+      background: var(--panel);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      padding: 18px 14px 14px;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+    }
+
+    .brand {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      padding: 2px 6px 16px;
+      border-bottom: 1px solid var(--border-soft);
+      margin-bottom: 12px;
+    }
+
+    .brand-logo {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: var(--ink);
+      color: #FDFBF7;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 14px;
+      letter-spacing: 0.02em;
+      flex: 0 0 38px;
+    }
+
+    .brand-name { font-weight: 750; font-size: 14.5px; line-height: 1.25; }
+    .brand-sub {
+      font-size: 10.5px;
+      color: var(--faint);
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      margin-top: 2px;
+    }
+
+    .nav-section {
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--faint);
+      margin: 14px 8px 6px;
+    }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+      text-align: left;
+      border: none;
+      background: transparent;
+      cursor: pointer;
+      padding: 9px 11px;
+      border-radius: 10px;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--muted);
+      text-decoration: none;
+      font-family: inherit;
+      transition: 0.15s background, 0.15s color;
+    }
+
+    .nav-item svg { width: 16px; height: 16px; flex: 0 0 16px; }
+    .nav-item:hover { background: #F1EDE3; color: var(--text); }
+    .nav-item.active { background: var(--ink); color: #FDFBF7; }
+
+    .nav-footer {
+      margin-top: auto;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      border-top: 1px solid var(--border-soft);
+      padding: 12px 6px 2px;
+    }
+
+    .avatar {
+      width: 34px;
+      height: 34px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent-strong);
+      border: 1px solid var(--accent-border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 750;
+      font-size: 12.5px;
+      flex: 0 0 34px;
+    }
+
+    .nav-user { min-width: 0; }
+    .nav-user b {
+      display: block;
+      font-size: 12.5px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .nav-user span {
+      display: block;
+      font-size: 11px;
+      color: var(--faint);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 14px 26px;
+      border-bottom: 1px solid var(--border-soft);
+      background: rgba(251, 250, 246, 0.65);
+    }
+
+    .topbar-actions { display: flex; align-items: center; gap: 10px; }
+
+    .iconbtn {
+      width: 32px; height: 32px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--muted);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: 0.15s background, 0.15s color;
+    }
+    .iconbtn:hover { background: #F1EDE3; color: var(--text); }
+    .iconbtn svg { width: 15px; height: 15px; }
+
+    .crumbs { display: flex; align-items: center; gap: 7px; font-size: 12.5px; color: var(--muted); }
+    .crumbs svg { width: 14px; height: 14px; }
+    .crumbs b { color: var(--text); font-weight: 650; }
+    .crumbs .sep { color: var(--faint); }
+
+    .content { padding: 22px 26px 30px; max-width: 1280px; width: 100%; }
+
+    .page-head { margin-bottom: 16px; }
+    .page-head h1 { margin: 0 0 4px; font-size: 24px; font-weight: 800; letter-spacing: -0.01em; }
+    .page-head .sub { font-size: 13px; color: var(--muted); }
+
+    .user-chip {
+      padding: 7px 12px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      border: 1px solid var(--accent-border);
+      font-size: 12.5px;
+      color: var(--accent-strong);
+      white-space: nowrap;
+    }
+
+    .link { font-size: 12px; color: var(--accent); text-decoration: none; cursor: pointer; }
+    .link:hover { text-decoration: underline; }
+
+    /* ---------- Metrics ---------- */
+    .metrics-row {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .metric {
+      padding: 12px 14px;
+      border-radius: var(--radius);
+      background: var(--card);
+      border: 1px solid var(--border);
+      box-shadow: 0 1px 2px rgba(28, 25, 23, 0.04);
+    }
+
+    .metric-label {
+      font-size: 10.5px;
+      color: var(--faint);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .metric-value { font-size: 22px; font-weight: 800; color: var(--text); }
+    .metric-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+    /* ---------- Cards & layout ---------- */
+    .layout {
+      display: grid;
+      grid-template-columns: minmax(0, 3.2fr) minmax(0, 2.2fr);
+      gap: 16px;
+    }
+
+    .card {
+      background: var(--card);
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      padding: 16px 16px 18px;
+      box-shadow: 0 1px 2px rgba(28, 25, 23, 0.04);
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 10px;
+    }
+
+    .card-title { font-size: 15px; font-weight: 700; }
+
+    .badge-soft {
+      font-size: 11px;
+      padding: 2.5px 8px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent-strong);
+      border: 1px solid var(--accent-border);
+    }
+
+    .muted { color: var(--muted); font-size: 12px; }
+
+    .tab-switch {
+      display: inline-flex;
+      background: #F1EDE3;
+      border-radius: 999px;
+      padding: 3px;
+      border: 1px solid var(--border);
+      margin-bottom: 10px;
+      gap: 2px;
+    }
+
+    .tab-btn {
+      border: none;
+      background: transparent;
+      padding: 7px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 650;
+      color: var(--muted);
+      cursor: pointer;
+      font-family: inherit;
+      transition: 0.15s all;
+    }
+
+    .tab-btn.active {
+      background: var(--card);
+      color: var(--text);
+      box-shadow: 0 1px 3px rgba(28, 25, 23, 0.12);
+    }
+
+    .row {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+
+    label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    select {
+      width: 100%;
+      border-radius: 10px;
+      border: 1px solid #DAD4C8;
+      padding: 8px 10px;
+      font-size: 13px;
+      background: #FFFFFF;
+      color: var(--text);
+      outline: none;
+      font-family: inherit;
+    }
+
+    select:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(180, 83, 9, 0.14);
+    }
+
+    .table-wrapper {
+      margin-top: 6px;
+      overflow: auto;
+      max-height: 380px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+    }
+
+    .admin-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+    }
+
+    .admin-table thead {
+      position: sticky;
+      top: 0;
+      background: #FAF7F0;
+      z-index: 1;
+    }
+
+    .admin-table th,
+    .admin-table td {
+      padding: 7px 9px;
+      border-bottom: 1px solid var(--border-soft);
+      white-space: nowrap;
+    }
+
+    .admin-table th {
+      text-align: left;
+      font-weight: 700;
+      color: var(--faint);
+      font-size: 10.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    .admin-table tr:hover td { background: #FAF6EC; }
+
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--ok-soft);
+      color: var(--ok);
+      border: 1px solid #BBE7C9;
+      font-size: 11px;
+      font-weight: 600;
+    }
+
+    .tag-danger {
+      background: var(--danger-soft);
+      color: var(--danger);
+      border-color: #F5C6C6;
+    }
+
+    .hidden { display: none; }
+
+    .side-section { margin-top: 12px; }
+    .side-title { font-size: 13px; font-weight: 700; margin-bottom: 5px; }
+
+    .pill-list { display: flex; flex-wrap: wrap; gap: 6px; }
+
+    .pill {
+      font-size: 11px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      border: 1px solid var(--accent-border);
+      color: var(--accent-strong);
+    }
+
+    /* Toasts + Busy overlay */
+    .toasts {
+      position: fixed;
+      right: 16px;
+      bottom: 16px;
+      display: grid;
+      gap: 8px;
+      z-index: 1000;
+    }
+
+    .toast {
+      background: #1C1917;
+      color: #F5F1E8;
+      padding: 9px 11px;
+      border-radius: 10px;
+      font-size: 13px;
+      box-shadow: 0 8px 20px rgba(28, 25, 23, 0.4);
+      border-left: 4px solid var(--ok);
+      max-width: min(90vw, 360px);
+      animation: toast-in 0.25s ease-out both;
+    }
+
+    .toast.err { border-left-color: #DC2626; }
+    .toast small { display: block; margin-top: 2px; color: #A8A196; font-size: 11px; }
+
+    @keyframes toast-in {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .busy {
+      position: fixed;
+      inset: 0;
+      background: rgba(28, 25, 23, 0.18);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 999;
+    }
+
+    .busy.show { display: flex; }
+
+    .spinner {
+      width: 46px;
+      height: 46px;
+      border-radius: 999px;
+      border: 4px solid rgba(168, 161, 150, 0.35);
+      border-top-color: var(--accent);
+      border-right-color: var(--ok);
+      animation: spin 0.9s linear infinite;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    @media (max-width: 960px) {
+      .metrics-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .layout { grid-template-columns: minmax(0, 1fr); }
+      .shell { flex-direction: column; }
+      .sidenav {
+        width: 100%;
+        flex: none;
+        height: auto;
+        position: static;
+        padding: 12px 12px 8px;
+        border-right: none;
+        border-bottom: 1px solid var(--border);
+      }
+      .sidenav nav { display: flex; overflow-x: auto; gap: 6px; padding-bottom: 4px; }
+      .nav-section { display: none; }
+      .nav-item { white-space: nowrap; width: auto; }
+      .nav-footer { display: none; }
+      .brand { border-bottom: none; margin-bottom: 8px; padding-bottom: 0; }
+      .content { padding: 14px; }
+      .topbar { padding: 10px 14px; }
+      .user-chip { display: none; }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="app" id="app">Loading dashboard…</div>
+  <div class="toasts" id="toasts"></div>
+  <div class="busy" id="busy">
+    <div class="spinner"></div>
+  </div>
+
+  <script>
+    const state = { email: "", dashboard: null, webAppUrl: "" };
+
+    const NAV_ICONS = {
+      dash: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>',
+      mr: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/><path d="M9 14h6M9 17h4"/></svg>',
+      rfq: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H8l-5 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>',
+      po: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M3 4h2l2.4 12.2a1 1 0 0 0 1 .8h9.7a1 1 0 0 0 1-.8L21 8H6"/></svg>',
+      home: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/></svg>',
+      refresh: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>'
+    };
+
+    function initialsOf(nameOrEmail) {
+      const s = String(nameOrEmail || "").trim();
+      if (!s) return "?";
+      const parts = s.split(/[\s._@-]+/).filter(Boolean);
+      return ((parts[0] || "")[0] + ((parts[1] || "")[0] || "")).toUpperCase();
+    }
+
+      function showBusy(on) {
+        document.getElementById("busy").classList.toggle("show", !!on);
+      }
+
+      function toast(msg, type = "ok", sub = "") {
+        const c = document.getElementById("toasts");
+        const el = document.createElement("div");
+        el.className = "toast" + (type === "error" ? " err" : "");
+        el.innerHTML = "<div>" + msg + "</div>" + (sub ? "<small>" + sub + "</small>" : "");
+        c.appendChild(el);
+        setTimeout(() => {
+          el.style.opacity = "0";
+          el.style.transform = "translateY(6px)";
+          setTimeout(() => el.remove(), 220);
+        }, 3200);
+      }
+
+      function bindGoToFormsLinks() {
+        // Works even on access-denied screen
+        google.script.run.withSuccessHandler((url) => {
+          state.webAppUrl = url || "";
+          document.querySelectorAll(".goToForms").forEach((a) => {
+            a.href = state.webAppUrl + "?view=index";
+            a.target = "_top";
+          });
+        }).getWebAppUrl();
+      }
+
+      // -------- INIT --------
+      function initAdmin() {
+        showBusy(true);
+
+        google.script.run
+          .withSuccessHandler((email) => {
+            state.email = email || "";
+            loadDashboard();
+          })
+          .withFailureHandler((err) => {
+            showBusy(false);
+            toast("Could not get user", "error", err.message);
+            document.getElementById("app").innerHTML =
+              '<div class="card"><div class="muted">Unable to detect user.</div></div>';
+          })
+          .getCurrentUserEmail();
+      }
+
+      function loadDashboard() {
+        google.script.run
+          .withSuccessHandler((data) => {
+            showBusy(false);
+            state.dashboard = data || { mrs: [], rfqs: [], pos: [], stats: { byType: {} } };
+            renderAdmin();
+          })
+          .withFailureHandler((err) => {
+            showBusy(false);
+            document.getElementById("app").innerHTML = `
+              <div class="card">
+                <div class="card-title">Access denied</div>
+                <div class="muted">You are not authorised to view this dashboard.</div>
+                <div style="margin-top:10px;">
+                  <a class="link goToForms">← Go to Purchase & RFQ forms</a>
+                </div>
+              </div>
+            `;
+            bindGoToFormsLinks(); // ✅ important
+            toast("Not authorised / error", "error", err.message);
+          })
+          .getDashboardData();
+      }
+
+      function renderAdmin() {
+        const app = document.getElementById("app");
+        const { mrs, rfqs, pos, stats } = state.dashboard;
+        const byType = (stats && stats.byType) || {};
+
+        // Map: Requisition ID → RFQ count
+        const rfqCountByReq = {};
+        (rfqs || []).forEach((r) => {
+          if (r.requisitionId) {
+            rfqCountByReq[r.requisitionId] = (rfqCountByReq[r.requisitionId] || 0) + 1;
+          }
+        });
+
+        app.innerHTML = `
+          <div class="shell">
+            <aside class="sidenav">
+              <div class="brand">
+                <div class="brand-logo">RM</div>
+                <div>
+                  <div class="brand-name">Workflow Optimiser</div>
+                  <div class="brand-sub">Saadaa</div>
+                </div>
+              </div>
+              <nav>
+                <div class="nav-section">Workspace</div>
+                <a class="nav-item active">${NAV_ICONS.dash} Dashboard</a>
+                <div class="nav-section">Forms</div>
+                <a class="nav-item goToForms">${NAV_ICONS.mr} Material Requisition</a>
+                <a class="nav-item goToForms">${NAV_ICONS.rfq} Request for Quotation</a>
+                <a class="nav-item goToForms">${NAV_ICONS.po} PO / JO Detail</a>
+              </nav>
+              <div class="nav-footer">
+                <div class="avatar">${initialsOf(state.email)}</div>
+                <div class="nav-user">
+                  <b>${state.email || "Unknown user"}</b>
+                  <span>Admin</span>
+                </div>
+              </div>
+            </aside>
+            <main class="main">
+              <header class="topbar">
+                <div class="crumbs">${NAV_ICONS.home} <span class="sep">&rsaquo;</span> <b>Dashboard</b></div>
+                <div class="topbar-actions">
+                  <button class="iconbtn" id="refreshBtn" title="Refresh data">${NAV_ICONS.refresh}</button>
+                  <div class="user-chip">Admin: <strong>${state.email || "Unknown user"}</strong></div>
+                </div>
+              </header>
+              <div class="content">
+                <div class="page-head">
+                  <h1>Dashboard</h1>
+                  <div class="sub">Overview of all material requisitions, RFQs, and PO details.</div>
+                </div>
+
+                <div class="metrics-row">
+                  <div class="metric">
+                    <div class="metric-label">Total requisitions</div>
+                    <div class="metric-value">${stats.totalMR || 0}</div>
+                    <div class="metric-sub">All MR entries logged so far</div>
+                  </div>
+                  <div class="metric">
+                    <div class="metric-label">Total RFQs</div>
+                    <div class="metric-value">${stats.totalRFQ || 0}</div>
+                    <div class="metric-sub">Quotes raised against requisitions</div>
+                  </div>
+                  <div class="metric">
+                    <div class="metric-label">Requisitions with RFQ</div>
+                    <div class="metric-value">${stats.linkedMR || 0}</div>
+                    <div class="metric-sub">At least one RFQ linked</div>
+                  </div>
+                  <div class="metric">
+                    <div class="metric-label">Open requisitions</div>
+                    <div class="metric-value">${stats.openMR || 0}</div>
+                    <div class="metric-sub">No RFQ linked yet</div>
+                  </div>
+                  <div class="metric">
+                    <div class="metric-label">Total POs</div>
+                    <div class="metric-value">${stats.totalPO || 0}</div>
+                    <div class="metric-sub">PO / JO records submitted</div>
+                  </div>
+                </div>
+
+                <div class="layout">
+            <div class="card" id="data-card">
+              <div class="card-header">
+                <div class="card-title">Data view</div>
+                <span class="badge-soft">MR / RFQ / PO</span>
+              </div>
+
+              <div class="tab-switch">
+                <button class="tab-btn active" data-tab="mr">Requisitions (MR)</button>
+                <button class="tab-btn" data-tab="rfq">RFQs</button>
+                <button class="tab-btn" data-tab="po">PO Details</button>
+              </div>
+
+              <div id="tab-mr">
+                <div class="row">
+                  <div>
+                    <label>Filter by requisition type</label>
+                    <select id="adTypeFilter">
+                      <option value="">All requisition types</option>
+                      ${Object.keys(byType).map((t) => `<option value="${t}">${t} (${byType[t]})</option>`).join("")}
+                    </select>
+                  </div>
+                  <div>
+                    <label>Filter by RFQ linkage</label>
+                    <select id="adLinkFilter">
+                      <option value="">All</option>
+                      <option value="open">No RFQ yet</option>
+                      <option value="linked">Has RFQ</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div class="table-wrapper">
+                  <table class="admin-table">
+                    <thead>
+                      <tr>
+                        <th>Req. ID</th>
+                        <th>User Email</th>
+                        <th>Type</th>
+                        <th>Trims</th>
+                        <th>Fabric SKU</th>
+                        <th>Qty</th>
+                        <th>Req. Date</th>
+                        <th>Expected Date</th>
+                        <th>Benchmark</th>
+                        <th>Status</th>
+                      </tr>
+                    </thead>
+                    <tbody id="adMrBody"></tbody>
+                  </table>
+                </div>
+                <div class="muted" id="adMrEmpty" style="display:none;margin-top:6px;">No requisitions for current filters.</div>
+              </div>
+
+              <div id="tab-rfq" class="hidden">
+                <div class="muted" style="margin-bottom:6px;">All RFQ records.</div>
+                <div class="table-wrapper">
+                  <table class="admin-table">
+                    <thead>
+                      <tr>
+                        <th>RFQ ID</th>
+                        <th>User Email</th>
+                        <th>RFQ Date</th>
+                        <th>Req. ID</th>
+                        <th>Supplier</th>
+                        <th>Type</th>
+                        <th>MOQ</th>
+                        <th>CPU</th>
+                        <th>TAT</th>
+                        <th>Freight</th>
+                        <th>Status</th> </tr>
+                    </thead>
+                    <tbody id="adRfqBody"></tbody>
+                  </table>
+                </div>
+                <div class="muted" id="adRfqEmpty" style="display:none;margin-top:6px;">No RFQs recorded yet.</div>
+              </div>
+
+              <div id="tab-po" class="hidden">
+                <div class="muted" style="margin-bottom:6px;">All PO / JO detail records.</div>
+                <div class="table-wrapper">
+                  <table class="admin-table">
+                    <thead>
+                      <tr>
+                        <th>User Email</th>
+                        <th>PO/JO No.</th>
+                        <th>RFQ ID</th>
+                        <th>Req. ID</th>
+                        <th>Vendor</th>
+                        <th>Issue</th>
+                        <th>Closer</th>
+                        <th>Qty</th>
+                        <th>Cost</th>
+                        <th>Type</th>
+                        <th>Signed PO</th>
+                        <th>PO/TNA</th>
+                      </tr>
+                    </thead>
+                    <tbody id="adPoBody"></tbody>
+                  </table>
+                </div>
+                <div class="muted" id="adPoEmpty" style="display:none;margin-top:6px;">No POs recorded yet.</div>
+              </div>
+            </div>
+
+            <div class="card" id="side-card">
+              <div class="card-header"><div class="card-title">Breakdown</div></div>
+
+              <div class="side-section">
+                <div class="side-title">Requisitions by type</div>
+                <div class="pill-list">
+                  ${
+                    Object.keys(byType).length
+                      ? Object.keys(byType).map((t) => `<div class="pill">${t}: <strong>${byType[t]}</strong></div>`).join("")
+                      : '<div class="muted">No requisitions found.</div>'
+                  }
+                </div>
+              </div>
+
+              <div class="side-section">
+                <div class="side-title">Recent RFQs</div>
+                <div class="table-wrapper" style="max-height:220px;">
+                  <table class="admin-table">
+                    <thead>
+                    <tr>
+                      <th>ID</th>
+                      <th>User</th>
+                      <th>RFQ Date</th>
+                      <th>Req. ID</th>
+                      <th>Supplier</th>
+                      <th>CPU</th>
+                    </tr>
+                    </thead>
+                    <tbody id="sideRfqBody"></tbody>
+                  </table>
+                </div>
+              </div>
+
+              <div class="side-section">
+                <div class="side-title">Recent POs</div>
+                <div class="table-wrapper" style="max-height:220px;">
+                  <table class="admin-table">
+                    <thead>
+                    <tr>
+                      <th>User</th>
+                      <th>PO/JO No.</th>
+                      <th>RFQ ID</th>
+                      <th>Vendor</th>
+                      <th>Qty</th>
+                    </tr>
+                    </thead>
+                    <tbody id="sidePoBody"></tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+                </div>
+              </div>
+            </main>
+          </div>
+        `;
+
+        // ✅ Always bind form link after HTML exists
+        bindGoToFormsLinks();
+
+        // Refresh dashboard data
+        const refreshBtn = document.getElementById("refreshBtn");
+        if (refreshBtn) refreshBtn.addEventListener("click", () => { showBusy(true); loadDashboard(); });
+
+        // ------- TAB SWITCH -------
+        const tabButtons = app.querySelectorAll(".tab-btn");
+        const tabMr  = document.getElementById("tab-mr");
+        const tabRfq = document.getElementById("tab-rfq");
+        const tabPo  = document.getElementById("tab-po");
+
+        tabButtons.forEach((btn) => {
+          btn.addEventListener("click", () => {
+            tabButtons.forEach((b) => b.classList.remove("active"));
+            btn.classList.add("active");
+            const tab = btn.getAttribute("data-tab");
+
+            tabMr.classList.toggle("hidden", tab !== "mr");
+            tabRfq.classList.toggle("hidden", tab !== "rfq");
+            tabPo.classList.toggle("hidden", tab !== "po");
+          });
+        });
+
+        // ------- MR table -------
+        const bodyEl = document.getElementById("adMrBody");
+        const emptyEl = document.getElementById("adMrEmpty");
+        const typeFilterEl = document.getElementById("adTypeFilter");
+        const linkFilterEl = document.getElementById("adLinkFilter");
+
+        function renderReqRows() {
+          const typeFilter = typeFilterEl.value;
+          const linkFilter = linkFilterEl.value;
+
+          let filtered = (mrs || []).slice();
+
+          if (typeFilter) filtered = filtered.filter((m) => (m.type || "") === typeFilter);
+          if (linkFilter === "open") filtered = filtered.filter((m) => !rfqCountByReq[m.id]);
+          if (linkFilter === "linked") filtered = filtered.filter((m) => !!rfqCountByReq[m.id]);
+
+          if (!filtered.length) {
+            bodyEl.innerHTML = "";
+            emptyEl.style.display = "block";
+            return;
+          }
+
+          emptyEl.style.display = "none";
+
+          bodyEl.innerHTML = filtered.map((m) => {
+            const rfqCount = rfqCountByReq[m.id] || 0;
+            const statusTag = rfqCount > 0
+              ? '<span class="tag">RFQs: ' + rfqCount + '</span>'
+              : '<span class="tag tag-danger">No RFQ</span>';
+
+            return `
+              <tr>
+                <td>${m.id || ""}</td>
+                <td>${m.email || ""}</td>
+                <td>${m.type || ""}</td>
+                <td>${m.trimsType || ""}</td>
+                <td>${m.fabricSku || ""}</td>
+                <td>${m.qty || ""}</td>
+                <td>${m.requisitionDate || ""}</td>
+                <td>${m.expectedDate || ""}</td>
+                <td>${m.benchmarkPrice || ""}</td>
+                <td>${statusTag}</td>
+              </tr>
+            `;
+          }).join("");
+        }
+
+        typeFilterEl.addEventListener("change", renderReqRows);
+        linkFilterEl.addEventListener("change", renderReqRows);
+        renderReqRows();
+
+        // ------- RFQ table -------
+        const rfqBodyEl = document.getElementById("adRfqBody");
+        const rfqEmptyEl = document.getElementById("adRfqEmpty");
+
+        function renderRfqRows() {
+          if (!(rfqs || []).length) {
+            rfqBodyEl.innerHTML = "";
+            rfqEmptyEl.style.display = "block";
+            return;
+          }
+          rfqEmptyEl.style.display = "none";
+          
+          rfqBodyEl.innerHTML = (rfqs || []).map((r) => {
+            
+            // ✅ Logic for Status Badges
+            let statusBadge = '<span class="tag" style="background:#f3f4f6;color:#6b7280;border-color:#e5e7eb">Pending</span>';
+            
+            if (r.status === 'Selected') {
+              statusBadge = '<span class="tag" style="background:#ecfdf5;color:#15803d;border-color:#bbf7d0">Selected</span>';
+            } else if (r.status === 'Rejected') {
+              statusBadge = '<span class="tag" style="background:#fef2f2;color:#b91c1c;border-color:#fecaca">Rejected</span>';
+            }
+
+            return `
+              <tr>
+                <td><strong>${r.id || ""}</strong></td>
+                <td>${r.email || ""}</td>
+                <td>${r.rfqDate || ""}</td>
+                <td>${r.requisitionId || ""}</td>
+                <td>${r.supplierName || ""}</td>
+                <td>${r.supplierType || ""}</td>
+                <td>${r.moq || ""}</td>
+                <td>${r.costPerUnit || ""}</td>
+                <td>${r.deliveryTat || ""}</td>
+                <td>${r.freightCharges || ""}</td>
+                <td>${statusBadge}</td> </tr>
+            `;
+          }).join("");
+        }
+        renderRfqRows();
+
+        // ------- PO table -------
+        const poBodyEl = document.getElementById("adPoBody");
+        const poEmptyEl = document.getElementById("adPoEmpty");
+
+        function renderPoRows() {
+          if (!(pos || []).length) {
+            poBodyEl.innerHTML = "";
+            poEmptyEl.style.display = "block";
+            return;
+          }
+          poEmptyEl.style.display = "none";
+
+          poBodyEl.innerHTML = (pos || []).map((p) => {
+            const signed = p.signedPoDocument
+              ? `<a class="link" href="${p.signedPoDocument}" target="_blank">Open</a>`
+              : `<span class="muted">-</span>`;
+
+            const tna = p.poTnaLink
+              ? `<a class="link" href="${p.poTnaLink}" target="_blank">Open</a>`
+              : `<span class="muted">-</span>`;
+
+            return `
+              <tr>
+                <td>${p.email || ""}</td>
+                <td>${p.poJoNumber || ""}</td>
+                <td><strong>${p.rfqId || ""}</strong></td>
+                <td>${p.requisitionId || ""}</td>
+                <td>${p.vendorName || ""}</td>
+                <td>${p.poIssueDate || ""}</td>
+                <td>${p.poCloserDate || ""}</td>
+                <td>${p.poQty || ""}</td>
+                <td>${p.poApprovedCost || ""}</td>
+                <td>${p.pojoType || ""}</td>
+                <td>${signed}</td>
+                <td>${tna}</td>
+              </tr>
+            `;
+          }).join("");
+        }
+        renderPoRows();
+
+        // ------- Side-card RFQ list (last 5) -------
+        const sideRfqBody = document.getElementById("sideRfqBody");
+        const recentRfq = (rfqs || []).slice(-5).reverse();
+        sideRfqBody.innerHTML = recentRfq.map((r) => `
+          <tr>
+            <td><strong>${r.id || ""}</strong></td>
+            <td>${r.email || ""}</td>
+            <td>${r.rfqDate || ""}</td>
+            <td>${r.requisitionId || ""}</td>
+            <td>${r.supplierName || ""}</td>
+            <td>${r.costPerUnit || ""}</td>
+          </tr>
+        `).join("");
+
+        // ------- Side-card PO list (last 5) -------
+        const sidePoBody = document.getElementById("sidePoBody");
+        const recentPo = (pos || []).slice(-5).reverse();
+        sidePoBody.innerHTML = recentPo.map((p) => `
+          <tr>
+            <td>${p.email || ""}</td>
+            <td>${p.poJoNumber || ""}</td>
+            <td>${p.rfqId || ""}</td>
+            <td>${p.vendorName || ""}</td>
+            <td>${p.poQty || ""}</td>
+          </tr>
+        `).join("");
+      }
+
+      window.addEventListener("load", initAdmin);
+  </script>
+</body>
+
+</html>

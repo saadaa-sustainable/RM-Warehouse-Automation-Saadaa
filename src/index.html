@@ -1,0 +1,2501 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <base target="_top" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <style>
+      :root {
+        --bg: #F6F3EC;
+        --panel: #FBFAF6;
+        --card: #FFFFFF;
+        --border: #E7E2D8;
+        --border-soft: #EFEAE0;
+        --text: #1C1917;
+        --muted: #7B756B;
+        --faint: #A8A196;
+        --accent: #B45309;
+        --accent-strong: #92400E;
+        --accent-soft: #FDF1E3;
+        --accent-border: #F2D9B8;
+        --ink: #1C1917;
+        --ok: #15803D;
+        --ok-soft: #E8F7EE;
+        --danger: #B91C1C;
+        --danger-soft: #FDECEC;
+        --radius: 12px;
+      }
+
+      * { box-sizing: border-box; }
+
+      body {
+        margin: 0;
+        font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+        background: var(--bg);
+        color: var(--text);
+        min-height: 100vh;
+      }
+
+      #app { min-height: 100vh; }
+
+      /* ---------- App shell ---------- */
+      .shell { display: flex; min-height: 100vh; }
+
+      .sidenav {
+        width: 248px;
+        flex: 0 0 248px;
+        background: var(--panel);
+        border-right: 1px solid var(--border);
+        display: flex;
+        flex-direction: column;
+        padding: 18px 14px 14px;
+        position: sticky;
+        top: 0;
+        height: 100vh;
+      }
+
+      .brand {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+        padding: 2px 6px 16px;
+        border-bottom: 1px solid var(--border-soft);
+        margin-bottom: 12px;
+      }
+
+      .brand-logo {
+        width: 38px;
+        height: 38px;
+        border-radius: 10px;
+        background: var(--ink);
+        color: #FDFBF7;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 800;
+        font-size: 14px;
+        letter-spacing: 0.02em;
+        flex: 0 0 38px;
+      }
+
+      .brand-name { font-weight: 750; font-size: 14.5px; line-height: 1.25; }
+      .brand-sub {
+        font-size: 10.5px;
+        color: var(--faint);
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+        margin-top: 2px;
+      }
+
+      .nav-section {
+        font-size: 10.5px;
+        font-weight: 700;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: var(--faint);
+        margin: 14px 8px 6px;
+      }
+
+      .nav-item {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        width: 100%;
+        text-align: left;
+        border: none;
+        background: transparent;
+        cursor: pointer;
+        padding: 9px 11px;
+        border-radius: 10px;
+        font-size: 13.5px;
+        font-weight: 600;
+        color: var(--muted);
+        text-decoration: none;
+        font-family: inherit;
+        transition: 0.15s background, 0.15s color;
+      }
+
+      .nav-item svg { width: 16px; height: 16px; flex: 0 0 16px; }
+      .nav-item:hover { background: #F1EDE3; color: var(--text); }
+      .nav-item.active { background: var(--ink); color: #FDFBF7; }
+
+      .nav-footer {
+        margin-top: auto;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        border-top: 1px solid var(--border-soft);
+        padding: 12px 6px 2px;
+      }
+
+      .avatar {
+        width: 34px;
+        height: 34px;
+        border-radius: 999px;
+        background: var(--accent-soft);
+        color: var(--accent-strong);
+        border: 1px solid var(--accent-border);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 750;
+        font-size: 12.5px;
+        flex: 0 0 34px;
+      }
+
+      .nav-user { min-width: 0; }
+      .nav-user b {
+        display: block;
+        font-size: 12.5px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .nav-user span {
+        display: block;
+        font-size: 11px;
+        color: var(--faint);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+
+      .topbar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        padding: 14px 26px;
+        border-bottom: 1px solid var(--border-soft);
+        background: rgba(251, 250, 246, 0.65);
+      }
+
+      .crumbs { display: flex; align-items: center; gap: 7px; font-size: 12.5px; color: var(--muted); }
+      .crumbs svg { width: 14px; height: 14px; }
+      .crumbs b { color: var(--text); font-weight: 650; }
+      .crumbs .sep { color: var(--faint); }
+
+      .content { padding: 22px 26px 30px; max-width: 1180px; width: 100%; }
+
+      .page-head { margin-bottom: 16px; }
+      .page-head h1 { margin: 0 0 4px; font-size: 24px; font-weight: 800; letter-spacing: -0.01em; }
+      .page-head .sub { font-size: 13px; color: var(--muted); }
+
+      .user-chip {
+        padding: 7px 12px;
+        border-radius: 999px;
+        background: var(--accent-soft);
+        border: 1px solid var(--accent-border);
+        font-size: 12.5px;
+        color: var(--accent-strong);
+        white-space: nowrap;
+      }
+
+      /* ---------- Cards & layout ---------- */
+      .layout {
+        display: grid;
+        grid-template-columns: minmax(0, 3fr) minmax(0, 2.2fr);
+        gap: 16px;
+      }
+
+      .card {
+        background: var(--card);
+        border-radius: var(--radius);
+        border: 1px solid var(--border);
+        padding: 16px 16px 18px;
+        box-shadow: 0 1px 2px rgba(28, 25, 23, 0.04);
+      }
+
+      .card-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        margin-bottom: 10px;
+      }
+
+      .card-title { font-size: 15px; font-weight: 700; }
+
+      .badge-soft {
+        font-size: 11px;
+        padding: 2.5px 8px;
+        border-radius: 999px;
+        background: var(--accent-soft);
+        color: var(--accent-strong);
+        border: 1px solid var(--accent-border);
+      }
+
+      label {
+        display: block;
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--muted);
+        margin-bottom: 4px;
+      }
+
+      label.required::after {
+        content: " *";
+        color: var(--danger);
+        font-weight: 700;
+        margin-left: 2px;
+      }
+
+      input[type="text"],
+      input[type="number"],
+      input[type="tel"],
+      input[type="date"],
+      input[type="email"],
+      select,
+      textarea {
+        width: 100%;
+        border-radius: 10px;
+        border: 1px solid #DAD4C8;
+        padding: 10px 11px;
+        font-size: 14px;
+        outline: none;
+        background: #FFFFFF;
+        color: var(--text);
+        font-family: inherit;
+        transition: 0.16s border, 0.16s box-shadow, 0.16s background;
+      }
+
+      input:focus, select:focus, textarea:focus {
+        border-color: var(--accent);
+        box-shadow: 0 0 0 3px rgba(180, 83, 9, 0.14);
+      }
+
+      input[disabled], textarea[disabled], select[disabled] {
+        background: #F4F1EA;
+        color: var(--muted);
+        cursor: not-allowed;
+      }
+
+      textarea { min-height: 70px; resize: vertical; }
+
+      .row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+      .row-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+      .stack { display: grid; gap: 10px; }
+
+      .btn {
+        border-radius: 10px;
+        border: none;
+        padding: 10px 16px;
+        font-size: 14px;
+        font-weight: 700;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        min-height: 40px;
+        background: var(--accent);
+        color: #FDFBF7;
+        font-family: inherit;
+        box-shadow: 0 1px 2px rgba(28, 25, 23, 0.15);
+        transition: 0.15s background, 0.15s transform, 0.15s box-shadow;
+      }
+
+      .btn:hover { background: var(--accent-strong); }
+      .btn:active { transform: translateY(0.5px); }
+
+      .btn-ghost {
+        background: transparent;
+        color: var(--muted);
+        border: 1px solid #DAD4C8;
+        box-shadow: none;
+        border-radius: 10px;
+        padding: 9px 14px;
+        font-size: 13.5px;
+        font-weight: 650;
+        cursor: pointer;
+        font-family: inherit;
+      }
+      .btn-ghost:hover { background: #F1EDE3; color: var(--text); }
+
+      .toolbar { display: flex; justify-content: flex-end; gap: 8px; margin-top: 10px; }
+      .muted { color: var(--muted); font-size: 12px; }
+      .file-input { font-size: 12px; }
+
+      .summary-card {
+        background: #FBF7EE;
+        border-radius: 10px;
+        padding: 11px 12px;
+        border: 1px solid #EFE4CE;
+        font-size: 13px;
+        color: var(--text);
+      }
+
+      .summary-title { font-size: 13px; font-weight: 700; margin-bottom: 4px; }
+      .summary-line { font-size: 12px; color: var(--muted); }
+
+      .toasts { position: fixed; right: 16px; bottom: 16px; display: grid; gap: 8px; z-index: 1000; }
+
+      .toast {
+        background: #1C1917;
+        color: #F5F1E8;
+        padding: 9px 11px;
+        border-radius: 10px;
+        font-size: 13px;
+        box-shadow: 0 8px 20px rgba(28, 25, 23, 0.4);
+        border-left: 4px solid var(--ok);
+        max-width: min(90vw, 360px);
+        animation: toast-in 0.25s ease-out both;
+      }
+
+      .toast.err { border-left-color: #DC2626; }
+      .toast small { display: block; margin-top: 2px; color: #A8A196; font-size: 11px; }
+
+      @keyframes toast-in {
+        from { opacity: 0; transform: translateY(6px); }
+        to { opacity: 1; transform: translateY(0); }
+      }
+
+      .busy {
+        position: fixed;
+        inset: 0;
+        background: rgba(28, 25, 23, 0.18);
+        display: none;
+        align-items: center;
+        justify-content: center;
+        z-index: 999;
+      }
+      .busy.show { display: flex; }
+
+      .spinner {
+        width: 46px; height: 46px; border-radius: 999px;
+        border: 4px solid rgba(168, 161, 150, 0.35);
+        border-top-color: var(--accent);
+        border-right-color: var(--ok);
+        animation: spin 0.9s linear infinite;
+      }
+
+      @keyframes spin { to { transform: rotate(360deg); } }
+
+      .success-view { text-align: center; padding: 24px 12px; }
+
+      .success-icon {
+        width: 56px; height: 56px; border-radius: 999px;
+        border: 3px solid #BBE7C9;
+        display: inline-flex; align-items: center; justify-content: center;
+        background: var(--ok-soft); color: var(--ok);
+        margin-bottom: 10px;
+        font-size: 22px;
+      }
+
+      .error-field { border-color: var(--danger) !important; background: var(--danger-soft) !important; }
+
+      .link { font-size: 12px; color: var(--accent); text-decoration: none; cursor: pointer; }
+      .link:hover { text-decoration: underline; }
+
+      /* ---------- Dashboard view ---------- */
+      .topbar-actions { display: flex; align-items: center; gap: 10px; }
+
+      .iconbtn {
+        width: 32px; height: 32px;
+        border-radius: 999px;
+        border: 1px solid var(--border);
+        background: var(--card);
+        color: var(--muted);
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        transition: 0.15s background, 0.15s color;
+      }
+      .iconbtn:hover { background: #F1EDE3; color: var(--text); }
+      .iconbtn svg { width: 15px; height: 15px; }
+
+      .metrics-row {
+        display: grid;
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+        gap: 10px;
+        margin-bottom: 16px;
+      }
+
+      .metric {
+        padding: 12px 14px;
+        border-radius: var(--radius);
+        background: var(--card);
+        border: 1px solid var(--border);
+        box-shadow: 0 1px 2px rgba(28, 25, 23, 0.04);
+      }
+
+      .metric-label {
+        font-size: 10.5px;
+        color: var(--faint);
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        font-weight: 700;
+        margin-bottom: 4px;
+      }
+
+      .metric-value { font-size: 22px; font-weight: 800; color: var(--text); }
+      .metric-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+      .tab-switch {
+        display: inline-flex;
+        background: #F1EDE3;
+        border-radius: 999px;
+        padding: 3px;
+        border: 1px solid var(--border);
+        margin-bottom: 10px;
+        gap: 2px;
+      }
+
+      .tab-btn {
+        border: none;
+        background: transparent;
+        padding: 7px 12px;
+        border-radius: 999px;
+        font-size: 12px;
+        font-weight: 650;
+        color: var(--muted);
+        cursor: pointer;
+        font-family: inherit;
+        transition: 0.15s all;
+      }
+
+      .tab-btn.active {
+        background: var(--card);
+        color: var(--text);
+        box-shadow: 0 1px 3px rgba(28, 25, 23, 0.12);
+      }
+
+      .table-wrapper {
+        margin-top: 6px;
+        overflow: auto;
+        max-height: 380px;
+        border-radius: 10px;
+        border: 1px solid var(--border);
+      }
+
+      .admin-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 12px;
+      }
+
+      .admin-table thead {
+        position: sticky;
+        top: 0;
+        background: #FAF7F0;
+        z-index: 1;
+      }
+
+      .admin-table th,
+      .admin-table td {
+        padding: 7px 9px;
+        border-bottom: 1px solid var(--border-soft);
+        white-space: nowrap;
+      }
+
+      .admin-table th {
+        text-align: left;
+        font-weight: 700;
+        color: var(--faint);
+        font-size: 10.5px;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+      }
+
+      .admin-table tr:hover td { background: #FAF6EC; }
+
+      .tag {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        padding: 2px 8px;
+        border-radius: 999px;
+        background: var(--ok-soft);
+        color: var(--ok);
+        border: 1px solid #BBE7C9;
+        font-size: 11px;
+        font-weight: 600;
+      }
+
+      .tag-danger {
+        background: var(--danger-soft);
+        color: var(--danger);
+        border-color: #F5C6C6;
+      }
+
+      .hidden { display: none; }
+
+      .side-section { margin-top: 12px; }
+      .side-title { font-size: 13px; font-weight: 700; margin-bottom: 5px; }
+
+      .pill-list { display: flex; flex-wrap: wrap; gap: 6px; }
+
+      .pill {
+        font-size: 11px;
+        padding: 3px 9px;
+        border-radius: 999px;
+        background: var(--accent-soft);
+        border: 1px solid var(--accent-border);
+        color: var(--accent-strong);
+      }
+
+      @media (max-width: 920px) {
+        .metrics-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        .shell { flex-direction: column; }
+        .sidenav {
+          width: 100%;
+          flex: none;
+          height: auto;
+          position: static;
+          padding: 12px 12px 8px;
+          border-right: none;
+          border-bottom: 1px solid var(--border);
+        }
+        .sidenav nav { display: flex; overflow-x: auto; gap: 6px; padding-bottom: 4px; }
+        .nav-section { display: none; }
+        .nav-item { white-space: nowrap; width: auto; }
+        .nav-footer { display: none; }
+        .brand { border-bottom: none; margin-bottom: 8px; padding-bottom: 0; }
+        .layout { grid-template-columns: minmax(0, 1fr); }
+        .content { padding: 14px; }
+        .topbar { padding: 10px 14px; }
+        .user-chip { display: none; }
+      }
+    </style>
+  </head>
+
+  <body>
+    <div class="app" id="app">Loading…</div>
+    <div class="toasts" id="toasts"></div>
+    <div class="busy" id="busy"><div class="spinner"></div></div>
+
+    <script>
+  // =======================
+  // STATE
+  // =======================
+  const state = {
+    email: "",
+    displayName: "",
+    isValidUser: false,
+    isAdmin: false,
+    webAppUrl: "",
+    masters: null,
+    requisitions: [],
+    rfqs: [],
+    activeForm: "MR",
+    dashboard: null,
+    dashboardLoading: false,
+  };
+
+  // =======================
+  // UTILS
+  // =======================
+  function showBusy(on) {
+    document.getElementById("busy").classList.toggle("show", !!on);
+  }
+
+  function toast(msg, type = "ok", sub = "") {
+    const c = document.getElementById("toasts");
+    const el = document.createElement("div");
+    el.className = "toast" + (type === "error" ? " err" : "");
+    el.innerHTML = "<div>" + msg + "</div>" + (sub ? "<small>" + sub + "</small>" : "");
+    c.appendChild(el);
+    setTimeout(() => {
+      el.style.opacity = "0";
+      el.style.transform = "translateY(6px)";
+      setTimeout(() => el.remove(), 220);
+    }, 3200);
+  }
+
+  function todayISO() {
+    const d = new Date();
+    const pad = (n) => (n < 10 ? "0" + n : "" + n);
+    return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+  }
+
+  function toPrettyDate(iso) {
+    if (!iso) return "";
+    const [y, m, d] = iso.split("-");
+    return `${d}-${m}-${y}`;
+  }
+
+  function toPrettyDateAny(v) {
+    if (!v) return "";
+    if (v instanceof Date && !isNaN(v.getTime())) {
+      const dd = String(v.getDate()).padStart(2, "0");
+      const mm = String(v.getMonth() + 1).padStart(2, "0");
+      const yy = v.getFullYear();
+      return `${dd}-${mm}-${yy}`;
+    }
+    if (typeof v === "string") {
+      const s = v.trim();
+      if (/^\d{2}-\d{2}-\d{4}$/.test(s)) return s;
+      const m1 = s.match(/(\d{4}-\d{2}-\d{2})/);
+      if (m1) return toPrettyDate(m1[1]);
+      const m2 = s.match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/);
+      if (m2) return `${String(m2[1]).padStart(2,"0")}-${String(m2[2]).padStart(2,"0")}-${m2[3]}`;
+      const d = new Date(s);
+      if (!isNaN(d)) {
+        const dd = String(d.getDate()).padStart(2, "0");
+        const mm = String(d.getMonth() + 1).padStart(2, "0");
+        const yy = d.getFullYear();
+        return `${dd}-${mm}-${yy}`;
+      }
+      return "";
+    }
+    return "";
+  }
+
+  function readFileAsDataURL(file) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(reader.result);
+      reader.onerror = reject;
+      reader.readAsDataURL(file);
+    });
+  }
+
+  function clearErrors(selectors) {
+    selectors.forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) el.classList.remove("error-field");
+    });
+  }
+
+  function markError(id, msg) {
+    const el = document.getElementById(id);
+    if (el) {
+      el.classList.add("error-field");
+      el.scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+    toast(msg, "error");
+  }
+
+  function buildRequisitionDetail(req, includeUploads = true) {
+    if (!req) return "";
+    const lines = [];
+    lines.push(`Type: ${req.requisitionType || "-"}`);
+    if (req.trimsType) lines.push(`Trims: ${req.trimsType}`);
+    if (req.fabricSku) lines.push(`Fabric SKU: ${req.fabricSku}`);
+    if (req.numColors) lines.push(`No. of Colors: ${req.numColors}`);
+    if (req.qty) lines.push(`Qty: ${req.qty}`);
+    if (req.expectedDays) lines.push(`Expected Days: ${req.expectedDays}`);
+    if (req.benchmarkPrice) lines.push(`Benchmark Price: ${req.benchmarkPrice}`);
+    if (req.remarks) lines.push(`Remarks: ${req.remarks}`);
+    if (includeUploads) {
+      lines.push(`\nUploaded files:`);
+      lines.push(req.colorFileUrl ? `• Colour-wise qty file: ${req.colorFileUrl}` : `• Colour-wise qty file: (none)`);
+      lines.push(req.stdFileUrl ? `• Fabric standards file: ${req.stdFileUrl}` : `• Fabric standards file: (none)`);
+    }
+    return lines.join("\n");
+  }
+
+  // =======================
+  // INIT & LOGIN FLOW
+  // =======================
+// =======================
+// INIT & LOGIN FLOW
+// =======================
+function init() {
+  try {
+    const serverData = JSON.parse('<?= initialData ?>');
+
+    // CASE 1: Internal User (Email detected)
+    if (serverData.email) {
+      if (serverData.isValidUser) {
+        // 1A: Authorized -> Load App
+        loadStateAndRender(serverData);
+      } else {
+        // 1B: Unauthorized -> Show Access Denied (No Login Box)
+        document.getElementById("app").innerHTML = `
+          <div class="card" style="max-width:400px; margin: 40px auto; text-align:center;">
+            <div class="card-header"><div class="card-title">Access Denied</div></div>
+            <div class="stack">
+              <div class="muted">
+                You are signed in as <strong>${serverData.email}</strong>.
+                <br><br>
+                However, this email is not listed in the <b>Vendor Master</b> sheet.
+                <br>Please contact the administrator to grant access.
+              </div>
+            </div>
+          </div>
+        `;
+      }
+    } 
+    // CASE 2: External User (Email is blank) -> Show Login Screen
+    else {
+      showLoginScreen();
+    }
+
+  } catch (e) {
+    console.error(e);
+    toast("Error loading data", "error");
+  }
+}
+  function loadStateAndRender(data) {
+      state.email = data.email || "";
+      state.displayName = data.displayName || "";
+      state.isValidUser = !!data.isValidUser;
+      state.isAdmin = !!data.isAdmin;
+      state.masters = data.masters;
+      state.requisitions = data.requisitions || [];
+      state.rfqs = data.rfqs || [];
+      renderApp();
+      // Prefetch dashboard data in the background so the Dashboard tab opens instantly
+      if (state.isAdmin) prefetchDashboard();
+  }
+
+  // =======================
+  // DASHBOARD DATA PREFETCH (background, non-blocking)
+  // =======================
+  function prefetchDashboard(force) {
+    if (!state.isAdmin) return;
+    if (state.dashboardLoading) return;
+    if (state.dashboard && !force) return;
+    state.dashboardLoading = true;
+    google.script.run
+      .withSuccessHandler((data) => {
+        state.dashboardLoading = false;
+        state.dashboard = data || { mrs: [], rfqs: [], pos: [], stats: { byType: {} } };
+        if (state.activeForm === "DASH") renderApp();
+      })
+      .withFailureHandler((err) => {
+        state.dashboardLoading = false;
+        if (state.activeForm === "DASH") {
+          toast("Dashboard load failed", "error", (err && err.message) || "");
+        }
+      })
+      .getDashboardData();
+  }
+
+  function showLoginScreen() {
+      const app = document.getElementById("app");
+      app.innerHTML = `
+        <div class="card" style="max-width:400px; margin: 40px auto; text-align:center;">
+          <div class="card-header" style="justify-content:center;">
+            <div class="card-title">Vendor Login</div>
+          </div>
+          <div class="stack">
+            <div class="muted">
+              For security, external users must verify their email.
+              <br>Please enter your registered email address.
+            </div>
+            <div>
+              <label style="text-align:left;">Email Address</label>
+              <input type="email" id="loginEmail" placeholder="e.g. name@gmail.com" />
+            </div>
+            <button class="btn" id="loginBtn" style="width:100%; justify-content:center;">
+              Verify & Enter
+            </button>
+            <div id="loginError" class="muted" style="color:var(--danger); display:none; background:#fef2f2; padding:8px; border-radius:6px; margin-top:10px;"></div>
+          </div>
+        </div>
+      `;
+
+      document.getElementById("loginBtn").addEventListener("click", () => {
+          const email = document.getElementById("loginEmail").value.trim();
+          if(!email) {
+             const errEl = document.getElementById("loginError");
+             errEl.textContent = "Please enter an email address.";
+             errEl.style.display = 'block';
+             return;
+          }
+          
+          const errEl = document.getElementById("loginError");
+          errEl.style.display = 'none';
+          showBusy(true);
+
+          google.script.run
+            .withSuccessHandler((res) => {
+               showBusy(false);
+               if(res.success) {
+                 loadStateAndRender(res.data);
+               } else {
+                 errEl.innerHTML = "<strong>Access Denied:</strong> " + (res.message || "Email not found.");
+                 errEl.style.display = 'block';
+               }
+            })
+            .withFailureHandler((e) => {
+               showBusy(false);
+               errEl.textContent = "System Error: " + e.message;
+               errEl.style.display = 'block';
+            })
+            .loginVendor(email);
+      });
+  }
+
+  // =======================
+  // MAIN APP RENDER (side-nav shell)
+  // =======================
+  const NAV_ICONS = {
+    dash: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>',
+    mr: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/><path d="M9 14h6M9 17h4"/></svg>',
+    rfq: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H8l-5 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>',
+    po: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M3 4h2l2.4 12.2a1 1 0 0 0 1 .8h9.7a1 1 0 0 0 1-.8L21 8H6"/></svg>',
+    home: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/></svg>',
+    refresh: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>'
+  };
+
+  const FORM_META = {
+    MR:  { nav: "Material Requisition", title: "Material Requisition", sub: "Raise a new purchase requisition.", icon: "mr" },
+    RFQ: { nav: "Request for Quotation", title: "Request for Quotation", sub: "Log a vendor quotation against a requisition.", icon: "rfq" },
+    PO:  { nav: "PO / JO Detail", title: "PO / JO Detail", sub: "Record a purchase order against a selected RFQ.", icon: "po" }
+  };
+
+  function initialsOf(nameOrEmail) {
+    const s = String(nameOrEmail || "").trim();
+    if (!s) return "?";
+    const parts = s.split(/[\s._@-]+/).filter(Boolean);
+    return ((parts[0] || "")[0] + ((parts[1] || "")[0] || "")).toUpperCase();
+  }
+
+  function renderApp() {
+    const app = document.getElementById("app");
+    const isDash = state.activeForm === "DASH";
+    const meta = isDash
+      ? { nav: "Dashboard", title: "Dashboard", sub: "Overview of all material requisitions, RFQs, and PO details." }
+      : (FORM_META[state.activeForm] || FORM_META.MR);
+    const userLabel = state.displayName || state.email || "Unknown user";
+
+    const navForms = Object.keys(FORM_META).map(k => `
+      <button class="nav-item ${state.activeForm === k ? "active" : ""}" data-form="${k}">
+        ${NAV_ICONS[FORM_META[k].icon]} ${FORM_META[k].nav}
+      </button>`).join("");
+
+    const crumbs = isDash
+      ? `${NAV_ICONS.home} <span class="sep">›</span> <b>Dashboard</b>`
+      : `${NAV_ICONS.home} <span class="sep">›</span> Forms <span class="sep">›</span> <b>${meta.nav}</b>`;
+
+    const pageBody = isDash
+      ? `<div id="dashContent"></div>`
+      : `<div class="layout">
+              <div class="card" id="form-card"></div>
+              <div class="card" id="side-card"></div>
+            </div>`;
+
+    app.innerHTML = `
+      <div class="shell">
+        <aside class="sidenav">
+          <div class="brand">
+            <div class="brand-logo">RM</div>
+            <div>
+              <div class="brand-name">Workflow Optimiser</div>
+              <div class="brand-sub">Saadaa</div>
+            </div>
+          </div>
+          <nav>
+            ${state.isAdmin ? `
+              <div class="nav-section">Workspace</div>
+              <button class="nav-item ${isDash ? "active" : ""}" data-form="DASH">${NAV_ICONS.dash} Dashboard</button>` : ""}
+            <div class="nav-section">Forms</div>
+            ${navForms}
+          </nav>
+          <div class="nav-footer">
+            <div class="avatar">${initialsOf(state.displayName || state.email)}</div>
+            <div class="nav-user">
+              <b>${userLabel}</b>
+              <span>${state.isAdmin ? "Admin" : "Member"}${state.email ? " · " + state.email : ""}</span>
+            </div>
+          </div>
+        </aside>
+        <main class="main">
+          <header class="topbar">
+            <div class="crumbs">${crumbs}</div>
+            <div class="topbar-actions">
+              ${isDash ? `<button class="iconbtn" id="dashRefresh" title="Refresh data">${NAV_ICONS.refresh}</button>` : ""}
+              <div class="user-chip">Signed in as <strong>${userLabel}</strong></div>
+            </div>
+          </header>
+          <div class="content">
+            <div class="page-head">
+              <h1>${meta.title}</h1>
+              <div class="sub">${meta.sub}</div>
+            </div>
+            ${pageBody}
+          </div>
+        </main>
+      </div>
+    `;
+
+    app.querySelectorAll(".nav-item[data-form]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const form = btn.getAttribute("data-form");
+        if (state.activeForm !== form) {
+          state.activeForm = form;
+          renderApp();
+        }
+      });
+    });
+
+    if (isDash) {
+      const dashRefresh = document.getElementById("dashRefresh");
+      if (dashRefresh) dashRefresh.addEventListener("click", () => {
+        toast("Refreshing dashboard…");
+        prefetchDashboard(true);
+      });
+      renderDashboard();
+      return;
+    }
+
+    if (state.activeForm === "MR") renderMRForm();
+    else if (state.activeForm === "RFQ") renderRFQForm();
+    else renderPOForm();
+  }
+
+  // =======================
+  // DASHBOARD VIEW (instant tab — renders from prefetched cache)
+  // =======================
+  function renderDashboard() {
+    const container = document.getElementById("dashContent");
+    if (!container) return;
+
+    if (!state.dashboard) {
+      container.innerHTML = `
+        <div class="card" style="display:flex;align-items:center;gap:12px;">
+          <div class="spinner" style="width:22px;height:22px;border-width:3px;"></div>
+          <div class="muted">Loading dashboard data…</div>
+        </div>`;
+      prefetchDashboard();
+      return;
+    }
+
+    const { mrs, rfqs, pos, stats } = state.dashboard;
+    const byType = (stats && stats.byType) || {};
+
+    const rfqCountByReq = {};
+    (rfqs || []).forEach((r) => {
+      if (r.requisitionId) {
+        rfqCountByReq[r.requisitionId] = (rfqCountByReq[r.requisitionId] || 0) + 1;
+      }
+    });
+
+    container.innerHTML = `
+      <div class="metrics-row">
+        <div class="metric">
+          <div class="metric-label">Total requisitions</div>
+          <div class="metric-value">${stats.totalMR || 0}</div>
+          <div class="metric-sub">All MR entries logged so far</div>
+        </div>
+        <div class="metric">
+          <div class="metric-label">Total RFQs</div>
+          <div class="metric-value">${stats.totalRFQ || 0}</div>
+          <div class="metric-sub">Quotes raised against requisitions</div>
+        </div>
+        <div class="metric">
+          <div class="metric-label">Requisitions with RFQ</div>
+          <div class="metric-value">${stats.linkedMR || 0}</div>
+          <div class="metric-sub">At least one RFQ linked</div>
+        </div>
+        <div class="metric">
+          <div class="metric-label">Open requisitions</div>
+          <div class="metric-value">${stats.openMR || 0}</div>
+          <div class="metric-sub">No RFQ linked yet</div>
+        </div>
+        <div class="metric">
+          <div class="metric-label">Total POs</div>
+          <div class="metric-value">${stats.totalPO || 0}</div>
+          <div class="metric-sub">PO / JO records submitted</div>
+        </div>
+      </div>
+
+      <div class="layout">
+        <div class="card" id="data-card">
+          <div class="card-header">
+            <div class="card-title">Data view</div>
+            <span class="badge-soft">MR / RFQ / PO</span>
+          </div>
+
+          <div class="tab-switch">
+            <button class="tab-btn active" data-tab="mr">Requisitions (MR)</button>
+            <button class="tab-btn" data-tab="rfq">RFQs</button>
+            <button class="tab-btn" data-tab="po">PO Details</button>
+          </div>
+
+          <div id="tab-mr">
+            <div class="row">
+              <div>
+                <label>Filter by requisition type</label>
+                <select id="adTypeFilter">
+                  <option value="">All requisition types</option>
+                  ${Object.keys(byType).map((t) => `<option value="${t}">${t} (${byType[t]})</option>`).join("")}
+                </select>
+              </div>
+              <div>
+                <label>Filter by RFQ linkage</label>
+                <select id="adLinkFilter">
+                  <option value="">All</option>
+                  <option value="open">No RFQ yet</option>
+                  <option value="linked">Has RFQ</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="table-wrapper">
+              <table class="admin-table">
+                <thead>
+                  <tr>
+                    <th>Req. ID</th>
+                    <th>User Email</th>
+                    <th>Type</th>
+                    <th>Trims</th>
+                    <th>Fabric SKU</th>
+                    <th>Qty</th>
+                    <th>Req. Date</th>
+                    <th>Expected Date</th>
+                    <th>Benchmark</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody id="adMrBody"></tbody>
+              </table>
+            </div>
+            <div class="muted" id="adMrEmpty" style="display:none;margin-top:6px;">No requisitions for current filters.</div>
+          </div>
+
+          <div id="tab-rfq" class="hidden">
+            <div class="muted" style="margin-bottom:6px;">All RFQ records.</div>
+            <div class="table-wrapper">
+              <table class="admin-table">
+                <thead>
+                  <tr>
+                    <th>RFQ ID</th>
+                    <th>User Email</th>
+                    <th>RFQ Date</th>
+                    <th>Req. ID</th>
+                    <th>Supplier</th>
+                    <th>Type</th>
+                    <th>MOQ</th>
+                    <th>CPU</th>
+                    <th>TAT</th>
+                    <th>Freight</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody id="adRfqBody"></tbody>
+              </table>
+            </div>
+            <div class="muted" id="adRfqEmpty" style="display:none;margin-top:6px;">No RFQs recorded yet.</div>
+          </div>
+
+          <div id="tab-po" class="hidden">
+            <div class="muted" style="margin-bottom:6px;">All PO / JO detail records.</div>
+            <div class="table-wrapper">
+              <table class="admin-table">
+                <thead>
+                  <tr>
+                    <th>User Email</th>
+                    <th>PO/JO No.</th>
+                    <th>RFQ ID</th>
+                    <th>Req. ID</th>
+                    <th>Vendor</th>
+                    <th>Issue</th>
+                    <th>Closer</th>
+                    <th>Qty</th>
+                    <th>Cost</th>
+                    <th>Type</th>
+                    <th>Signed PO</th>
+                    <th>PO/TNA</th>
+                  </tr>
+                </thead>
+                <tbody id="adPoBody"></tbody>
+              </table>
+            </div>
+            <div class="muted" id="adPoEmpty" style="display:none;margin-top:6px;">No POs recorded yet.</div>
+          </div>
+        </div>
+
+        <div class="card" id="dash-side-card">
+          <div class="card-header"><div class="card-title">Breakdown</div></div>
+
+          <div class="side-section">
+            <div class="side-title">Requisitions by type</div>
+            <div class="pill-list">
+              ${
+                Object.keys(byType).length
+                  ? Object.keys(byType).map((t) => `<div class="pill">${t}: <strong>${byType[t]}</strong></div>`).join("")
+                  : '<div class="muted">No requisitions found.</div>'
+              }
+            </div>
+          </div>
+
+          <div class="side-section">
+            <div class="side-title">Recent RFQs</div>
+            <div class="table-wrapper" style="max-height:220px;">
+              <table class="admin-table">
+                <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>User</th>
+                  <th>RFQ Date</th>
+                  <th>Req. ID</th>
+                  <th>Supplier</th>
+                  <th>CPU</th>
+                </tr>
+                </thead>
+                <tbody id="sideRfqBody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="side-section">
+            <div class="side-title">Recent POs</div>
+            <div class="table-wrapper" style="max-height:220px;">
+              <table class="admin-table">
+                <thead>
+                <tr>
+                  <th>User</th>
+                  <th>PO/JO No.</th>
+                  <th>RFQ ID</th>
+                  <th>Vendor</th>
+                  <th>Qty</th>
+                </tr>
+                </thead>
+                <tbody id="sidePoBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    `;
+
+    // ------- TAB SWITCH -------
+    const tabButtons = container.querySelectorAll(".tab-btn");
+    const tabMr  = document.getElementById("tab-mr");
+    const tabRfq = document.getElementById("tab-rfq");
+    const tabPo  = document.getElementById("tab-po");
+
+    tabButtons.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        tabButtons.forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        const tab = btn.getAttribute("data-tab");
+        tabMr.classList.toggle("hidden", tab !== "mr");
+        tabRfq.classList.toggle("hidden", tab !== "rfq");
+        tabPo.classList.toggle("hidden", tab !== "po");
+      });
+    });
+
+    // ------- MR table -------
+    const bodyEl = document.getElementById("adMrBody");
+    const emptyEl = document.getElementById("adMrEmpty");
+    const typeFilterEl = document.getElementById("adTypeFilter");
+    const linkFilterEl = document.getElementById("adLinkFilter");
+
+    function renderReqRows() {
+      const typeFilter = typeFilterEl.value;
+      const linkFilter = linkFilterEl.value;
+
+      let filtered = (mrs || []).slice();
+      if (typeFilter) filtered = filtered.filter((m) => (m.type || "") === typeFilter);
+      if (linkFilter === "open") filtered = filtered.filter((m) => !rfqCountByReq[m.id]);
+      if (linkFilter === "linked") filtered = filtered.filter((m) => !!rfqCountByReq[m.id]);
+
+      if (!filtered.length) {
+        bodyEl.innerHTML = "";
+        emptyEl.style.display = "block";
+        return;
+      }
+      emptyEl.style.display = "none";
+
+      bodyEl.innerHTML = filtered.map((m) => {
+        const rfqCount = rfqCountByReq[m.id] || 0;
+        const statusTag = rfqCount > 0
+          ? '<span class="tag">RFQs: ' + rfqCount + '</span>'
+          : '<span class="tag tag-danger">No RFQ</span>';
+        return `
+          <tr>
+            <td>${m.id || ""}</td>
+            <td>${m.email || ""}</td>
+            <td>${m.type || ""}</td>
+            <td>${m.trimsType || ""}</td>
+            <td>${m.fabricSku || ""}</td>
+            <td>${m.qty || ""}</td>
+            <td>${m.requisitionDate || ""}</td>
+            <td>${m.expectedDate || ""}</td>
+            <td>${m.benchmarkPrice || ""}</td>
+            <td>${statusTag}</td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    typeFilterEl.addEventListener("change", renderReqRows);
+    linkFilterEl.addEventListener("change", renderReqRows);
+    renderReqRows();
+
+    // ------- RFQ table -------
+    const rfqBodyEl = document.getElementById("adRfqBody");
+    const rfqEmptyEl = document.getElementById("adRfqEmpty");
+
+    if (!(rfqs || []).length) {
+      rfqBodyEl.innerHTML = "";
+      rfqEmptyEl.style.display = "block";
+    } else {
+      rfqEmptyEl.style.display = "none";
+      rfqBodyEl.innerHTML = (rfqs || []).map((r) => {
+        let statusBadge = '<span class="tag" style="background:#F1EDE3;color:#7B756B;border-color:#E7E2D8">Pending</span>';
+        if (r.status === 'Selected') {
+          statusBadge = '<span class="tag">Selected</span>';
+        } else if (r.status === 'Rejected') {
+          statusBadge = '<span class="tag tag-danger">Rejected</span>';
+        }
+        return `
+          <tr>
+            <td><strong>${r.id || ""}</strong></td>
+            <td>${r.email || ""}</td>
+            <td>${r.rfqDate || ""}</td>
+            <td>${r.requisitionId || ""}</td>
+            <td>${r.supplierName || ""}</td>
+            <td>${r.supplierType || ""}</td>
+            <td>${r.moq || ""}</td>
+            <td>${r.costPerUnit || ""}</td>
+            <td>${r.deliveryTat || ""}</td>
+            <td>${r.freightCharges || ""}</td>
+            <td>${statusBadge}</td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    // ------- PO table -------
+    const poBodyEl = document.getElementById("adPoBody");
+    const poEmptyEl = document.getElementById("adPoEmpty");
+
+    if (!(pos || []).length) {
+      poBodyEl.innerHTML = "";
+      poEmptyEl.style.display = "block";
+    } else {
+      poEmptyEl.style.display = "none";
+      poBodyEl.innerHTML = (pos || []).map((p) => {
+        const signed = p.signedPoDocument
+          ? `<a class="link" href="${p.signedPoDocument}" target="_blank">Open</a>`
+          : `<span class="muted">-</span>`;
+        const tna = p.poTnaLink
+          ? `<a class="link" href="${p.poTnaLink}" target="_blank">Open</a>`
+          : `<span class="muted">-</span>`;
+        return `
+          <tr>
+            <td>${p.email || ""}</td>
+            <td>${p.poJoNumber || ""}</td>
+            <td><strong>${p.rfqId || ""}</strong></td>
+            <td>${p.requisitionId || ""}</td>
+            <td>${p.vendorName || ""}</td>
+            <td>${p.poIssueDate || ""}</td>
+            <td>${p.poCloserDate || ""}</td>
+            <td>${p.poQty || ""}</td>
+            <td>${p.poApprovedCost || ""}</td>
+            <td>${p.pojoType || ""}</td>
+            <td>${signed}</td>
+            <td>${tna}</td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    // ------- Side lists (last 5) -------
+    const sideRfqBody = document.getElementById("sideRfqBody");
+    sideRfqBody.innerHTML = (rfqs || []).slice(-5).reverse().map((r) => `
+      <tr>
+        <td><strong>${r.id || ""}</strong></td>
+        <td>${r.email || ""}</td>
+        <td>${r.rfqDate || ""}</td>
+        <td>${r.requisitionId || ""}</td>
+        <td>${r.supplierName || ""}</td>
+        <td>${r.costPerUnit || ""}</td>
+      </tr>
+    `).join("");
+
+    const sidePoBody = document.getElementById("sidePoBody");
+    sidePoBody.innerHTML = (pos || []).slice(-5).reverse().map((p) => `
+      <tr>
+        <td>${p.email || ""}</td>
+        <td>${p.poJoNumber || ""}</td>
+        <td>${p.rfqId || ""}</td>
+        <td>${p.vendorName || ""}</td>
+        <td>${p.poQty || ""}</td>
+      </tr>
+    `).join("");
+  }
+
+  // [PASTE THE REST OF YOUR RENDER FUNCTIONS (renderMRForm, renderRFQForm, renderPOForm, submit handlers) HERE]
+  // Since you have them in your previous file, ensure they are included below. 
+  // I am including the critical structure logic above.
+  
+  function renderMRForm() {
+    const formCard = document.getElementById("form-card");
+    const sideCard = document.getElementById("side-card");
+    const today = todayISO();
+    const trimOptions = (state.masters.trims || []).map(t => `<option value="${t.sku}">${t.display}</option>`).join("");
+    const fabOptions  = (state.masters.fabricSku || []).map(f => `<option value="${f.sku}">${f.display}</option>`).join("");
+
+    formCard.innerHTML = `
+      <div class="card-header">
+        <div class="card-title">Material Requisition (Purchase) form</div>
+        <span class="badge-soft">New request</span>
+      </div>
+      <div class="stack">
+        <div class="row">
+          <div>
+            <label class="required">User Email ID</label>
+            <input type="text" value="${state.email || ""}" disabled id="mrEmail" required />
+          </div>
+          <div>
+            <label class="required">Date of Requisition</label>
+            <input type="text" value="${toPrettyDate(today)}" disabled id="mrDateDisplay" required />
+          </div>
+        </div>
+        <div>
+          <label class="required">Requisition Applied for</label>
+          <select id="mrType" required>
+            <option value="">Select type</option>
+            <option value="Trims">Trims</option>
+            <option value="Fabric dyeing">Fabric dyeing</option>
+            <option value="Raw Fabric purchase">Raw Fabric purchase</option>
+            <option value="Finished Fabric purchase">Finished Fabric purchase</option>
+          </select>
+        </div>
+        <div id="mr-type-specific"></div>
+        <div class="row">
+          <div>
+            <label class="required">Qty</label>
+            <input type="number" min="1" id="mrQty" placeholder="Numeric" required />
+          </div>
+          <div>
+            <label class="required">Fulfilment / Required in Days</label>
+            <input type="number" min="1" id="mrFulfil" placeholder="Numeric" required />
+          </div>
+        </div>
+        <div class="row">
+          <div>
+            <label class="required">Expected Delivery Days (auto)</label>
+            <input type="text" id="mrExpectedDisplay" disabled placeholder="Select requisition type first" />
+            <input type="hidden" id="mrExpected" />
+          </div>
+          <div>
+            <label>Benchmark Price (Est.) (optional)</label>
+            <input type="text" id="mrBenchmark" placeholder="e.g. 250 / metre" />
+          </div>
+        </div>
+        <div>
+          <label>Remarks (optional)</label>
+          <textarea id="mrRemarks" placeholder="Additional context or notes"></textarea>
+        </div>
+        <div class="toolbar">
+          <button class="btn" id="mrSubmitBtn">Submit Requisition</button>
+        </div>
+      </div>
+    `;
+
+    sideCard.innerHTML = `
+      <div class="card-header">
+        <div class="card-title">Upload & Preview</div>
+      </div>
+      <div class="stack">
+        <div class="row">
+          <div>
+            <label>Color-wise Qty Details (file, optional)</label>
+            <input type="file" id="mrColorFile" class="file-input" />
+            <div class="muted">Upload Excel / PDF with color-wise quantity.</div>
+          </div>
+          <div>
+            <label>Fabric Standards (file, optional)</label>
+            <input type="file" id="mrStdFile" class="file-input" />
+            <div class="muted">Upload quality / standard reference document.</div>
+          </div>
+        </div>
+        <div class="summary-card">
+          <div class="summary-title">Requisition Preview</div>
+          <div class="summary-line" id="mrPreview">
+            Select type and fill fields to see a quick summary here.
+          </div>
+        </div>
+      </div>
+    `;
+
+    const typeSelect = document.getElementById("mrType");
+    const typeContainer = document.getElementById("mr-type-specific");
+    const previewEl = document.getElementById("mrPreview");
+
+    function setFileRequirement(colorReq, stdReq) {
+      const cf = document.getElementById("mrColorFile");
+      const sf = document.getElementById("mrStdFile");
+      if (cf) { cf.required = !!colorReq; if (!colorReq) cf.value = ""; }
+      if (sf) { sf.required = !!stdReq; if (!stdReq) sf.value = ""; }
+    }
+
+    function computeExpectedDaysAndText(reqType) {
+      const map = state.masters.expectedDays || {};
+      const days = Number(map[reqType] || 0);
+      if (!reqType || !days) return { days: "", text: "" };
+      const base = new Date();
+      const expectedDate = new Date(base.getTime() + days * 24 * 60 * 60 * 1000);
+      const dd = String(expectedDate.getDate()).padStart(2, "0");
+      const mm = String(expectedDate.getMonth() + 1).padStart(2, "0");
+      const yyyy = expectedDate.getFullYear();
+      const formatted = `${dd}-${mm}-${yyyy}`;
+      return { days: String(days), text: `${days} days (Expected: ${formatted})` };
+    }
+
+    function setExpectedAuto() {
+      const t = document.getElementById("mrType").value;
+      const { days, text } = computeExpectedDaysAndText(t);
+      document.getElementById("mrExpected").value = days;
+      document.getElementById("mrExpectedDisplay").value = text || "";
+    }
+
+    function renderTypeSpecific() {
+      const t = typeSelect.value;
+      setExpectedAuto();
+      const colorWrap = document.getElementById("mrColorFile").parentElement;
+      const stdWrap   = document.getElementById("mrStdFile").parentElement;
+
+      if (t === "Trims") {
+        typeContainer.innerHTML = `
+          <div class="row">
+            <div>
+              <label class="required">Type of Trims</label>
+              <select id="mrTrimsType" required>
+                <option value="">Select</option>
+                ${trimOptions}
+              </select>
+            </div>
+          </div>
+        `;
+        colorWrap.style.display = "none";
+        stdWrap.style.display   = "none";
+        setFileRequirement(false, false);
+        updatePreview();
+        return;
+      }
+
+      if (t === "Fabric dyeing") {
+        typeContainer.innerHTML = `
+          <div class="row">
+            <div>
+              <label class="required">Fabric SKU Code</label>
+              <select id="mrFabricSku" required>
+                <option value="">Select</option>
+                ${fabOptions}
+              </select>
+            </div>
+            <div>
+              <label class="required">No. of Colors</label>
+              <input type="number" min="1" id="mrColors" required />
+            </div>
+          </div>
+        `;
+        colorWrap.style.display = "block";
+        stdWrap.style.display   = "none";
+        setFileRequirement(true, false);
+        updatePreview();
+        return;
+      }
+
+      if (t === "Raw Fabric purchase") {
+        typeContainer.innerHTML = `
+          <div class="row">
+            <div>
+              <label class="required">Fabric SKU Code</label>
+              <select id="mrFabricSku" required>
+                <option value="">Select</option>
+                ${fabOptions}
+              </select>
+            </div>
+          </div>
+        `;
+        colorWrap.style.display = "none";
+        stdWrap.style.display   = "block";
+        setFileRequirement(false, true);
+        updatePreview();
+        return;
+      }
+
+      if (t === "Finished Fabric purchase") {
+        typeContainer.innerHTML = `
+          <div class="row">
+            <div>
+              <label class="required">Fabric SKU Code</label>
+              <select id="mrFabricSku" required>
+                <option value="">Select</option>
+                ${fabOptions}
+              </select>
+            </div>
+            <div>
+              <label class="required">No. of Colors</label>
+              <input type="number" min="1" id="mrColors" required />
+            </div>
+          </div>
+        `;
+        colorWrap.style.display = "block";
+        stdWrap.style.display   = "none";
+        setFileRequirement(true, false);
+        updatePreview();
+        return;
+      }
+
+      typeContainer.innerHTML = "";
+      colorWrap.style.display = "block";
+      stdWrap.style.display   = "block";
+      setFileRequirement(false, false);
+      updatePreview();
+    }
+
+    function updatePreview() {
+      const type = document.getElementById("mrType").value || "-";
+      const qty  = document.getElementById("mrQty").value || "-";
+      const ful  = document.getElementById("mrFulfil").value || "-";
+      const expText = document.getElementById("mrExpectedDisplay").value || "-";
+      const bench = document.getElementById("mrBenchmark").value || "-";
+      const colorsEl = document.getElementById("mrColors");
+      const colors = colorsEl ? (colorsEl.value || "-") : null;
+      const trimsEl = document.getElementById("mrTrimsType");
+      const trims = trimsEl ? (trimsEl.value || "-") : null;
+      const fabEl = document.getElementById("mrFabricSku");
+      const fab = fabEl ? (fabEl.value || "-") : null;
+
+      const parts = [];
+      parts.push("Type: " + type);
+      if (trims && trims !== "-") parts.push("Trims: " + trims);
+      if (fab && fab !== "-") parts.push("Fabric SKU: " + fab);
+      if (colorsEl) parts.push("Colors: " + (colors || "-"));
+      parts.push("Qty: " + qty);
+      parts.push("Fulfilment (days): " + ful);
+      parts.push("Expected: " + expText);
+      parts.push("Benchmark: " + bench);
+      previewEl.textContent = parts.join(" | ");
+    }
+
+    typeSelect.addEventListener("change", renderTypeSpecific);
+    formCard.addEventListener("input", (e) => {
+      if (["mrQty","mrFulfil","mrExpected","mrBenchmark","mrColors","mrTrimsType","mrFabricSku"].includes(e.target.id)) {
+        updatePreview();
+      }
+    });
+
+    renderTypeSpecific();
+
+    function validateMRForm() {
+      clearErrors(["mrType","mrTrimsType","mrFabricSku","mrColors","mrQty","mrFulfil","mrExpected","mrBenchmark","mrColorFile","mrStdFile"]);
+      const type = document.getElementById("mrType").value.trim();
+      if (!type) return markError("mrType", "Please select requisition type.");
+      const qtyEl = document.getElementById("mrQty");
+      const fulEl = document.getElementById("mrFulfil");
+      const expHidden = document.getElementById("mrExpected");
+      if (!qtyEl.value.trim())   return markError("mrQty", "Enter Qty.");
+      if (!fulEl.value.trim())   return markError("mrFulfil", "Enter fulfilment days.");
+      if (!expHidden.value.trim()) return markError("mrType", "Expected delivery could not be calculated. Please select requisition type.");
+      
+      const sku = document.getElementById("mrFabricSku");
+      const trims = document.getElementById("mrTrimsType");
+      const colors = document.getElementById("mrColors");
+
+      // File uploads are optional — no file validation
+      if (type === "Trims") {
+        if (!trims || !trims.value.trim()) return markError("mrTrimsType", "Select trim type.");
+        return true;
+      }
+      if (type === "Fabric dyeing") {
+        if (!sku.value.trim()) return markError("mrFabricSku", "Select SKU.");
+        if (!colors.value.trim()) return markError("mrColors", "Enter No. of Colors.");
+        return true;
+      }
+      if (type === "Raw Fabric purchase") {
+        if (!sku.value.trim()) return markError("mrFabricSku", "Select SKU.");
+        return true;
+      }
+      if (type === "Finished Fabric purchase") {
+        if (!sku.value.trim()) return markError("mrFabricSku", "Select SKU.");
+        if (!colors.value.trim()) return markError("mrColors", "Enter No. of Colors.");
+        return true;
+      }
+      return true;
+    }
+
+    document.getElementById("mrSubmitBtn").addEventListener("click", async () => {
+      if (!validateMRForm()) return;
+      const reqType = document.getElementById("mrType").value;
+      const trimsEl = document.getElementById("mrTrimsType");
+      const fabEl = document.getElementById("mrFabricSku");
+      const colorsEl = document.getElementById("mrColors");
+      const colorInput = document.getElementById("mrColorFile");
+      const stdInput = document.getElementById("mrStdFile");
+
+      showBusy(true);
+      try {
+        // Files are optional — upload whichever the user actually selected
+        let colorFile = null;
+        if (colorInput.files && colorInput.files[0]) {
+          const f = colorInput.files[0];
+          const data = await readFileAsDataURL(f);
+          colorFile = { name: f.name, mimeType: f.type, data };
+        }
+        let stdFile = null;
+        if (stdInput.files && stdInput.files[0]) {
+          const f = stdInput.files[0];
+          const data = await readFileAsDataURL(f);
+          stdFile = { name: f.name, mimeType: f.type, data };
+        }
+
+        const payload = {
+          email: state.email || "",
+          requisitionDateISO: today,
+          requisitionType: reqType,
+          trimsType: trimsEl ? trimsEl.value || "" : "",
+          fabricSku: fabEl ? fabEl.value || "" : "",
+          numColors: colorsEl ? colorsEl.value || "" : "",
+          colorFile,
+          fabricStdFile: stdFile,
+          qty: document.getElementById("mrQty").value || "",
+          fulfilDays: document.getElementById("mrFulfil").value || "",
+          expectedDays: document.getElementById("mrExpected").value || "",
+          benchmarkPrice: document.getElementById("mrBenchmark").value || "",
+          remarks: document.getElementById("mrRemarks").value || "",
+        };
+
+        google.script.run
+          .withSuccessHandler((res) => {
+            showBusy(false);
+            if (res && res.success) {
+              const newReq = res.data;
+              state.requisitions.push({
+                  id: newReq.id,
+                  requisitionType: newReq.requisitionType,
+                  trimsType: newReq.trimsType,
+                  fabricSku: newReq.fabricSku,
+                  numColors: newReq.numColors,
+                  colorFileUrl: newReq.colorFileUrl,
+                  stdFileUrl: newReq.stdFileUrl,
+                  qty: newReq.qty,
+                  expectedDays: newReq.expectedDays,
+                  benchmarkPrice: newReq.benchmarkPrice,
+                  remarks: newReq.remarks,
+                  productCode: newReq.productCode,
+                  summary: `Type: ${newReq.requisitionType} | Qty: ${newReq.qty}`
+              });
+              showSuccessView(
+                "Requisition submitted",
+                `Your requisition has been recorded with ID <strong>${res.requisitionId}</strong>.`
+              );
+              toast("Requisition submitted.");
+            } else {
+              toast("Save failed.", "error");
+            }
+          })
+          .withFailureHandler((err) => {
+            showBusy(false);
+            toast("Could not submit requisition.", "error", err.message);
+          })
+          .submitMaterialRequisition(payload);
+      } catch (e) {
+        showBusy(false);
+        toast("Failed to read files.", "error", e.message || "");
+      }
+    });
+  }
+
+  function renderRFQForm() {
+    const formCard = document.getElementById("form-card");
+    const sideCard = document.getElementById("side-card");
+    const today = todayISO();
+    const reqOptions = state.requisitions || [];
+    const vendorList = (state.masters && state.masters.vendorList) || [];
+    const reqSelectOptions = reqOptions
+      .map(r => `<option value="${r.id}">${r.id} — ${r.requisitionType || ""}</option>`)
+      .join("");
+
+    formCard.innerHTML = `
+      <div class="card-header">
+        <div class="card-title">Request for Quotation (RFQ) form</div>
+        <span class="badge-soft">Link to Requisition</span>
+      </div>
+      <div class="stack">
+        <div class="row">
+          <div>
+            <label class="required">User Email ID</label>
+            <input type="text" value="${state.email || ""}" disabled id="rfqEmail" required />
+          </div>
+          <div>
+            <label class="required">Requisition No.</label>
+            <select id="rfqReqId" required>
+              <option value="">Select Requisition ID</option>
+              ${reqSelectOptions}
+            </select>
+          </div>
+        </div>
+        <div class="row">
+          <div>
+            <label class="required">RFQ Date</label>
+            <input type="text" value="${toPrettyDate(today)}" disabled id="rfqDateDisplay" required />
+          </div>
+          <div>
+            <label class="required">Supplier Type</label>
+            <select id="rfqSupplierType" required>
+              <option value="">Select</option>
+              <option value="Registered / Onboarded Supplier">Registered / Onboarded Supplier</option>
+              <option value="Unregistered / New Supplier">Unregistered / New Supplier</option>
+            </select>
+          </div>
+        </div>
+        <div id="registeredBlock" style="display:none; margin-top:10px;">
+          <label class="required">Select Vendor</label>
+          <select id="rfqVendorSelect">
+            <option value="">Select Vendor</option>
+            ${vendorList.map(v => `<option value="${v.vendor}">${v.vendor}</option>`).join("")}
+          </select>
+          <div id="vendorDetails" style="margin-top:10px; display:none;">
+            <div class="summary-card">
+              <div class="summary-title">Vendor Details</div>
+              <div class="summary-line" id="vdVendor"></div>
+              <div class="summary-line" id="vdCode"></div>
+              <div class="summary-line" id="vdType"></div>
+            </div>
+          </div>
+        </div>
+        <div id="unregisteredBlock" style="display:none; margin-top:10px;">
+          <div class="row-3">
+            <div>
+              <label class="required">Supplier Name</label>
+              <input type="text" id="rfqSupplierName" />
+            </div>
+            <div>
+              <label class="required">Contact Person Name</label>
+              <input type="text" id="rfqContactPerson" />
+            </div>
+          </div>
+        </div>
+        <div class="row">
+<div>
+            <label class="required">Phone Number</label>
+            <input type="tel" id="rfqPhone" maxlength="10" oninput="this.value = this.value.replace(/[^0-9]/g, '')" required />
+          </div>
+          <div>
+            <label class="required">MOQ (Minimum Order Qty)</label>
+            <input type="number" min="1" id="rfqMoq" required />
+          </div>
+        </div>
+        <div class="row">
+          <div>
+            <label class="required">Cost per unit</label>
+            <input type="number" min="0" id="rfqCpu" required />
+          </div>
+          <div>
+            <label class="required">Delivery TAT (days)</label>
+            <input type="number" min="0" id="rfqTat" required />
+          </div>
+        </div>
+        <div>
+          <label class="required">Payment Terms</label>
+          <input type="text" id="rfqPaymentTerms" required />
+        </div>
+        <div>
+          <label class="required">Freight Charges</label>
+          <input type="number" min="0" id="rfqFreight" required />
+          <div id="rfqFreightHint" class="muted" style="display:none; margin-top:4px; font-size:11px; color:#2563eb;">
+            Per meter freight charges
+          </div>
+        </div>
+        <div>
+          <label>Remarks (optional)</label>
+          <textarea id="rfqRemarks"></textarea>
+        </div>
+        <div class="toolbar">
+          <button class="btn" id="rfqSubmitBtn">Submit RFQ</button>
+        </div>
+      </div>
+    `;
+
+    sideCard.innerHTML = `
+      <div class="card-header"><div class="card-title">Requisition Summary</div></div>
+      <div class="stack">
+        <div class="summary-card">
+          <div class="summary-title">Linked Requisition</div>
+          <div id="rfqSummaryContent" class="summary-line">Select a requisition to view details.</div>
+        </div>
+      </div>
+    `;
+
+    const reqSelect = document.getElementById("rfqReqId");
+    const summaryBox = document.getElementById("rfqSummaryContent");
+    const freightHint = document.getElementById("rfqFreightHint"); 
+
+    reqSelect.addEventListener("change", () => {
+      const id = reqSelect.value;
+      if (freightHint) freightHint.style.display = "none"; 
+      if (!id) { summaryBox.textContent = "Select a requisition to view details."; return; }
+      const req = (state.requisitions || []).find(r => r.id === id);
+      if (!req) { summaryBox.textContent = "Details not found."; return; }
+
+      const rType = (req.requisitionType || "").toLowerCase();
+      if (!rType.includes("trims")) {
+         if (freightHint) freightHint.style.display = "block";
+      }
+
+      const hasColorFile = !!req.colorFileUrl;
+      const hasStdFile   = !!req.stdFileUrl;
+
+      summaryBox.innerHTML = `
+        <strong>Type:</strong> ${req.requisitionType || "-"}<br>
+        ${req.trimsType ? `<strong>Trims:</strong> ${req.trimsType}<br>` : ""}
+        ${req.fabricSku ? `<strong>Fabric SKU:</strong> ${req.fabricSku}<br>` : ""}
+        ${req.numColors ? `<strong>No. of Colors:</strong> ${req.numColors}<br>` : ""}
+        <strong>Qty:</strong> ${req.qty || "-"}<br>
+        <strong>Expected Days:</strong> ${req.expectedDays || "-"}<br>
+        <strong>Benchmark Price:</strong> ${req.benchmarkPrice || "-"}<br>
+        <strong>Remarks:</strong> ${req.remarks || "-"}
+        <br><br>
+        <strong>Uploaded files:</strong><br>
+        ${
+          hasColorFile
+            ? `<a href="${req.colorFileUrl}" target="_blank" class="link">• Colour-wise qty file</a><br>`
+            : `<span class="muted">• No colour-wise qty file</span><br>`
+        }
+        ${
+          hasStdFile
+            ? `<a href="${req.stdFileUrl}" target="_blank" class="link">• Fabric standards file</a>`
+            : `<span class="muted">• No fabric standards file</span>`
+        }
+      `;
+    });
+
+    const supplierTypeEl    = document.getElementById("rfqSupplierType");
+    const registeredBlock   = document.getElementById("registeredBlock");
+    const unregisteredBlock = document.getElementById("unregisteredBlock");
+    const vendorSelectEl    = document.getElementById("rfqVendorSelect");
+    const supplierNameEl    = document.getElementById("rfqSupplierName");
+    const contactPersonEl   = document.getElementById("rfqContactPerson");
+
+    function applySupplierRequired() {
+      const t = supplierTypeEl.value;
+      if (t === "Registered / Onboarded Supplier") {
+        vendorSelectEl.required = true;
+        supplierNameEl.required = false;
+        contactPersonEl.required = false;
+      } else if (t === "Unregistered / New Supplier") {
+        vendorSelectEl.required = false;
+        supplierNameEl.required = true;
+        contactPersonEl.required = true;
+      } else {
+        vendorSelectEl.required = false;
+        supplierNameEl.required = false;
+        contactPersonEl.required = false;
+      }
+    }
+
+    supplierTypeEl.addEventListener("change", () => {
+      const t = supplierTypeEl.value;
+      if (t === "Registered / Onboarded Supplier") {
+        registeredBlock.style.display = "block";
+        unregisteredBlock.style.display = "none";
+      } else if (t === "Unregistered / New Supplier") {
+        registeredBlock.style.display = "none";
+        unregisteredBlock.style.display = "block";
+      } else {
+        registeredBlock.style.display = "none";
+        unregisteredBlock.style.display = "none";
+      }
+      applySupplierRequired();
+    });
+
+vendorSelectEl.addEventListener("change", (e) => {
+                const vendorName = e.target.value;
+                const vendor = vendorList.find(v => v.vendor === vendorName);
+                const detailsBox = document.getElementById("vendorDetails");
+                
+                if (vendor) {
+                    detailsBox.style.display = "block";
+                    document.getElementById("vdVendor").textContent = "Vendor: " + vendor.vendor;
+                    document.getElementById("vdCode").textContent = "Vendor Code: " + vendor.code;
+                    document.getElementById("vdType").textContent = "Vendor Type: " + vendor.type;
+                    
+                    // Auto-populate the input fields
+                    document.getElementById("rfqPhone").value = vendor.phone || "";
+                    document.getElementById("rfqMoq").value = vendor.moq || "";
+                    document.getElementById("rfqPaymentTerms").value = vendor.paymentTerms || "";
+                    document.getElementById("rfqTat").value = vendor.tat || "";
+                } else {
+                    detailsBox.style.display = "none";
+                    
+                    // Clear the input fields if the vendor is deselected
+                    document.getElementById("rfqPhone").value = "";
+                    document.getElementById("rfqMoq").value = "";
+                    document.getElementById("rfqPaymentTerms").value = "";
+                    document.getElementById("rfqTat").value = "";
+                }
+            });
+
+    const validateRFQForm = () => {
+      clearErrors([
+        "rfqReqId","rfqSupplierType","rfqVendorSelect","rfqSupplierName","rfqContactPerson",
+        "rfqPhone","rfqMoq","rfqCpu","rfqTat","rfqPaymentTerms","rfqFreight"
+      ]);
+      const reqId = reqSelect.value.trim();
+      if (!reqId) return markError("rfqReqId", "Please select a requisition.");
+      const type = supplierTypeEl.value.trim();
+      if (!type) return markError("rfqSupplierType", "Please select Supplier Type.");
+      if (type === "Registered / Onboarded Supplier") {
+        const v = vendorSelectEl.value.trim();
+        if (!v) return markError("rfqVendorSelect", "Please select a Vendor.");
+      }
+      if (type === "Unregistered / New Supplier") {
+        if (!supplierNameEl.value.trim()) return markError("rfqSupplierName", "Enter Supplier Name.");
+        if (!contactPersonEl.value.trim()) return markError("rfqContactPerson", "Enter Contact Person Name.");
+      }
+      const phone = document.getElementById("rfqPhone").value.trim();
+      if (!phone || phone.length !== 10) return markError("rfqPhone", "Enter valid 10-digit phone number.");
+      if (!document.getElementById("rfqMoq").value.trim()) return markError("rfqMoq", "Enter MOQ.");
+      if (!document.getElementById("rfqCpu").value.trim()) return markError("rfqCpu", "Enter Cost per unit.");
+      if (!document.getElementById("rfqTat").value.trim()) return markError("rfqTat", "Enter Delivery TAT.");
+      if (!document.getElementById("rfqPaymentTerms").value.trim()) return markError("rfqPaymentTerms", "Enter Payment Terms.");
+      if (!document.getElementById("rfqFreight").value.trim()) return markError("rfqFreight", "Enter Freight Charges.");
+      return true;
+    };
+
+    document.getElementById("rfqSubmitBtn").addEventListener("click", () => {
+      if (!validateRFQForm()) return;
+      const supplierType = supplierTypeEl.value;
+      let supplierName = "";
+      let contactPerson = "";
+      if (supplierType === "Registered / Onboarded Supplier") {
+        supplierName = vendorSelectEl.value;
+        contactPerson = "";
+      } else {
+        supplierName = supplierNameEl.value;
+        contactPerson = contactPersonEl.value;
+      }
+      const reqId = reqSelect.value;
+      const req = (state.requisitions || []).find(r => r.id === reqId);
+      const requisitionDetail = req ? buildRequisitionDetail(req, true) : summaryBox.innerText;
+
+      const payload = {
+        email: state.email,
+        rfqDateISO: today,
+        requisitionId: reqId,
+        requisitionDetail,
+        supplierType,
+        supplierName,
+        contactPerson,
+        phone: document.getElementById("rfqPhone").value,
+        moq: document.getElementById("rfqMoq").value,
+        costPerUnit: document.getElementById("rfqCpu").value,
+        paymentTerms: document.getElementById("rfqPaymentTerms").value,
+        deliveryTat: document.getElementById("rfqTat").value,
+        freightCharges: document.getElementById("rfqFreight").value,
+        remarks: document.getElementById("rfqRemarks").value.trim() || ""
+      };
+
+      showBusy(true);
+      google.script.run
+        .withSuccessHandler((res) => {
+          showBusy(false);
+          if (res && res.success) {
+            const newRfq = res.data;
+            state.rfqs.push(newRfq);
+            showSuccessView("RFQ submitted", "Linked to requisition successfully.");
+          } else {
+            toast("Could not save RFQ.", "error");
+          }
+        })
+        .withFailureHandler((err) => {
+          showBusy(false);
+          toast("RFQ submit failed", "error", err?.message || String(err));
+        })
+        .submitRFQ(payload);
+    });
+    applySupplierRequired();
+  }
+
+  function showSuccessView(title, message) {
+    // Data changed — refresh the cached dashboard in the background
+    if (state.isAdmin) prefetchDashboard(true);
+    const formCard = document.getElementById("form-card");
+    const sideCard = document.getElementById("side-card");
+    formCard.innerHTML = `
+      <div class="success-view">
+        <div class="success-icon">✓</div>
+        <div style="font-size:16px;font-weight:700;margin-bottom:4px;">${title}</div>
+        <div class="muted" style="margin-bottom:12px;">${message}</div>
+        <button class="btn-ghost" id="backBtn">Back to forms</button>
+      </div>
+    `;
+    sideCard.innerHTML = `
+      <div class="card-header"><div class="card-title">What next?</div></div>
+      <div class="stack"><div class="muted">You can now raise another Material Requisition or submit a new RFQ linked to an existing requisition.</div></div>
+    `;
+    document.getElementById("backBtn").addEventListener("click", () => renderApp());
+  }
+
+  function renderPOForm() {
+    const formCard = document.getElementById("form-card");
+    const sideCard = document.getElementById("side-card");
+    // Filtered RFQ List (Frontend logic: state.rfqs is already filtered by backend)
+    const rfqOptions = (state.rfqs || [])
+      .map(r => `<option value="${r.rfqId}">${r.rfqId} — ${r.supplierName || 'Unknown Vendor'}</option>`)
+      .join("");
+    const fabricSkuOptions = (state.masters.fabricSku || [])
+      .map(f => `<option value="${f.sku}">${f.display}</option>`)
+      .join("");
+
+    formCard.innerHTML = `
+      <div class="card-header">
+        <div class="card-title">PO / JO Detail Form</div>
+        <span class="badge-soft">Linked to RFQ</span>
+      </div>
+      <div class="stack">
+        <div class="row">
+          <div>
+            <label class="required">User Email</label>
+            <input type="text" value="${state.email}" disabled />
+          </div>
+          <div>
+            <label class="required">Select RFQ ID</label>
+            <select id="poRfqId" required>
+              <option value="">Select RFQ</option>
+              ${rfqOptions}
+            </select>
+            <div class="muted">Only RFQs with remaining orderable quantity are shown.</div>
+          </div>
+        </div>
+        <div class="row">
+          <div>
+            <label class="required">Requisition ID (Auto)</label>
+            <input type="text" id="poReqId" disabled placeholder="Select RFQ first" />
+          </div>
+          <div>
+            <label class="required">RFQ Date</label>
+            <input type="text" id="poRfqDate" disabled />
+          </div>
+        </div>
+        <div class="row">
+          <div>
+            <label class="required">PO/JO Number</label>
+            <input type="text" id="poJoNumber" placeholder="Enter PO/JO Number" required />
+          </div>
+          <div>
+            <label class="required">EasyEcom PO Number</label>
+            <input type="number" min="0" id="poEasyEcomNo" placeholder="Enter EasyEcom PO Number" required />
+          </div>
+        </div>
+        <div>
+          <label class="required">Product Code</label>
+          <input type="text" id="poProductCode" placeholder="Please Enter the Product Code" required />
+        </div>
+        <div class="row">
+          <div>
+            <label class="required">Vendor Name</label>
+            <select id="poVendorName" required>
+              <option value="">Select Vendor</option>
+            </select>
+            <div id="poVendorDetails" style="margin-top:10px; display:none;">
+              <div class="summary-card">
+                <div class="summary-title">Vendor Details</div>
+                <div class="summary-line" id="poVdVendor"></div>
+                <div class="summary-line" id="poVdCode"></div>
+                <div class="summary-line" id="poVdType"></div>
+              </div>
+            </div>
+          </div>
+          <div>
+            <label class="required">PO Qty</label>
+            <input type="number" min="1" id="poQty" required />
+            <div class="muted" id="poRemainingHint" style="display:none; margin-top:4px; color:#2563eb;"></div>
+          </div>
+        </div>
+        <div class="row">
+          <div>
+            <label class="required">PO Issue Date</label>
+            <input type="date" id="poIssueDate" required />
+          </div>
+          <div>
+            <label class="required">PO Closer Date</label>
+            <input type="date" id="poCloserDate" required />
+          </div>
+        </div>
+        <div class="row">
+          <div>
+            <label class="required">PO Approved Cost</label>
+            <input type="number" min="0" id="poCost" required />
+          </div>
+          <div>
+            <label class="required">Payment Days</label>
+            <input type="number" min="0" id="poPaymentDays" required />
+          </div>
+        </div>
+        <div>
+          <label class="required">PO / JO Type</label>
+          <select id="poType" required disabled>
+            <option value="">Auto-filled from requisition</option>
+            <option value="Trims">Trims</option>
+            <option value="Fabric dyeing">Fabric dyeing</option>
+            <option value="Raw Fabric purchase">Raw Fabric purchase</option>
+            <option value="Finished Fabric purchase">Finished Fabric purchase</option>
+          </select>
+          <div class="muted">This is auto-filled based on selected Requisition ID.</div>
+        </div>
+        <div id="poTypeFields"></div>
+        <div>
+          <label class="required">Signed PO Document</label>
+          <input type="file" id="poDoc" required />
+        </div>
+        <div>
+          <label class="required">PO / TNA Link</label>
+          <input type="text" id="poTnaLink" required />
+        </div>
+        <div>
+          <label>Remarks (optional)</label>
+          <textarea id="poRemarks"></textarea>
+        </div>
+        <div class="toolbar">
+          <button class="btn" id="poSubmit">Submit PO</button>
+        </div>
+      </div>
+    `;
+
+    sideCard.innerHTML = `
+      <div class="card-header"><div class="card-title">PO Preview</div></div>
+      <div class="summary-card" id="poPreview">Select RFQ & fill details.</div>
+    `;
+
+    const poVendorSelect  = document.getElementById("poVendorName");
+    const poVendorDetails = document.getElementById("poVendorDetails");
+    const poVdVendor = document.getElementById("poVdVendor");
+    const poVdCode   = document.getElementById("poVdCode");
+    const poVdType   = document.getElementById("poVdType");
+
+    (state.masters.vendorList || []).forEach(v => {
+      const opt = document.createElement("option");
+      opt.value = v.vendor;
+      opt.textContent = v.vendor;
+      poVendorSelect.appendChild(opt);
+    });
+
+    poVendorSelect.addEventListener("change", () => {
+      const vendorName = poVendorSelect.value;
+      const vendor = (state.masters.vendorList || []).find(v => v.vendor === vendorName);
+      if (!vendor) { poVendorDetails.style.display = "none"; return; }
+      poVendorDetails.style.display = "block";
+      poVdVendor.textContent = "Vendor: " + vendor.vendor;
+      poVdCode.textContent   = vendor.code ? "Vendor Code: " + vendor.code : "";
+      poVdType.textContent   = vendor.type ? "Vendor Type: " + vendor.type : "";
+    });
+
+    const poType = document.getElementById("poType");
+    const poTypeFields = document.getElementById("poTypeFields");
+
+    function renderPOTypeFieldsAuto(t) {
+      poTypeFields.innerHTML = "";
+      if (!t) return;
+      if (t === "Trims") {
+        poTypeFields.innerHTML = ``;
+        return;
+      }
+      if (t === "Fabric dyeing") {
+        poTypeFields.innerHTML = `
+          <div class="row">
+            <div>
+              <label class="required">Fabric Invoice Serial no</label>
+              <input type="text" id="poInvoice" required />
+            </div>
+            <div>
+              <label class="required">Fabric SKU Code</label>
+              <select id="poSku" required>
+                <option value="">Select</option>
+                ${fabricSkuOptions}
+              </select>
+            </div>
+          </div>
+          <div class="row">
+            <div><label class="required">Greige sample approval date</label><input type="date" id="poGreige" required /></div>
+            <div><label class="required">Lab dip approval date</label><input type="date" id="poLab" required /></div>
+          </div>
+          <div class="row">
+            <div><label class="required">Production Sample approval date</label><input type="date" id="poProd" required /></div>
+            <div><label class="required">Expected Dispatch date</label><input type="date" id="poDispatch" required /></div>
+          </div>
+        `;
+        return;
+      }
+      if (t === "Raw Fabric purchase") {
+        poTypeFields.innerHTML = `
+          <div class="row">
+            <div>
+              <label class="required">Fabric SKU Code</label>
+              <select id="poSku" required>
+                <option value="">Select</option>
+                ${fabricSkuOptions}
+              </select>
+            </div>
+            <div>
+              <label class="required">Greige sample approval date</label>
+              <input type="date" id="poGreige" required />
+            </div>
+          </div>
+          <div class="row">
+            <div><label class="required">Lab dip approval date</label><input type="date" id="poLab" required /></div>
+            <div><label class="required">Production Sample approval date</label><input type="date" id="poProd" required /></div>
+          </div>
+          <div class="row">
+            <div><label class="required">Expected Dispatch date</label><input type="date" id="poDispatch" required /></div>
+          </div>
+        `;
+        return;
+      }
+      if (t === "Finished Fabric purchase") {
+        poTypeFields.innerHTML = `
+          <div class="row">
+            <div>
+              <label class="required">Fabric SKU Code</label>
+              <select id="poSku" required>
+                <option value="">Select</option>
+                ${fabricSkuOptions}
+              </select>
+            </div>
+          </div>
+          <div class="row">
+            <div><label class="required">Greige sample approval date</label><input type="date" id="poGreige" required /></div>
+            <div><label class="required">Lab dip approval date</label><input type="date" id="poLab" required /></div>
+          </div>
+          <div class="row">
+            <div><label class="required">Production Sample approval date</label><input type="date" id="poProd" required /></div>
+            <div><label class="required">Expected Dispatch date</label><input type="date" id="poDispatch" required /></div>
+          </div>
+        `;
+        return;
+      }
+    }
+
+    const poRfqSelect = document.getElementById("poRfqId");
+    const poReqInput = document.getElementById("poReqId");
+    const poPreview   = document.getElementById("poPreview");
+
+    poRfqSelect.addEventListener("change", () => {
+      const selectedRfqId = poRfqSelect.value;
+      const rfqDateInput = document.getElementById("poRfqDate");
+      poVendorSelect.removeAttribute("disabled");
+
+      const remainingHint = document.getElementById("poRemainingHint");
+
+      if (!selectedRfqId) {
+        poReqInput.value = "";
+        rfqDateInput.value = "";
+        poPreview.textContent = "Select RFQ to populate details.";
+        poType.value = "";
+        renderPOTypeFieldsAuto("");
+        poVendorSelect.value = "";
+        if (remainingHint) remainingHint.style.display = "none";
+        return;
+      }
+
+      const rfqObj = (state.rfqs || []).find(r => r.rfqId === selectedRfqId);
+      if (!rfqObj) {
+         poReqInput.value = "Error";
+         return;
+      }
+
+      const reqId = rfqObj.requisitionId;
+      poReqInput.value = reqId;
+      rfqDateInput.value = toPrettyDateAny(rfqObj.rfqDateISO || rfqObj.rfqDate);
+
+      // Show remaining orderable qty for this requisition (multi-PO support)
+      if (remainingHint && typeof rfqObj.remainingQty === "number" && rfqObj.totalQty > 0) {
+        remainingHint.textContent = `Remaining qty for ${reqId}: ${rfqObj.remainingQty} of ${rfqObj.totalQty}`;
+        remainingHint.style.display = "block";
+        document.getElementById("poQty").max = rfqObj.remainingQty;
+      } else if (remainingHint) {
+        remainingHint.style.display = "none";
+      }
+
+      if (rfqObj.supplierName) {
+         const suppliedName = rfqObj.supplierName.trim();
+         let optionExists = Array.from(poVendorSelect.options).some(opt => opt.value === suppliedName);
+         if (!optionExists) {
+            const opt = document.createElement("option");
+            opt.value = suppliedName;
+            opt.textContent = suppliedName + " (From RFQ)";
+            poVendorSelect.appendChild(opt);
+         }
+         poVendorSelect.value = suppliedName;
+         poVendorSelect.setAttribute("disabled", "true"); 
+         poVendorSelect.dispatchEvent(new Event('change'));
+      } else {
+         poVendorSelect.value = "";
+      }
+
+      if(rfqObj.costPerUnit) {
+         document.getElementById("poCost").value = rfqObj.costPerUnit;
+      }
+
+      const req = (state.requisitions || []).find(r => r.id === reqId);
+      if (!req) {
+        poPreview.textContent = "Requisition Details not found in local state.";
+        poType.value = "";
+        renderPOTypeFieldsAuto("");
+        return;
+      }
+
+      const prodCodeInput = document.getElementById("poProductCode");
+      if (prodCodeInput) {
+         prodCodeInput.value = req.productCode || "";
+         if (req.productCode) {
+            prodCodeInput.setAttribute("disabled", "true");
+         } else {
+            prodCodeInput.removeAttribute("disabled");
+         }
+      }
+
+      if (rfqObj.paymentTerms) {
+         const payMatch = String(rfqObj.paymentTerms).match(/(\d+)/);
+         if (payMatch) {
+            document.getElementById("poPaymentDays").value = payMatch[1];
+         } else {
+            document.getElementById("poPaymentDays").value = "";
+         }
+      }
+
+      poType.value = req.requisitionType || "";
+      renderPOTypeFieldsAuto(poType.value);
+
+      const hasColorFile = !!req.colorFileUrl;
+      const hasStdFile   = !!req.stdFileUrl;
+
+      poPreview.innerHTML = `
+        <strong>Type:</strong> ${req.requisitionType || "-"}<br>
+        ${req.trimsType ? `<strong>Trims:</strong> ${req.trimsType}<br>` : ""}
+        ${req.fabricSku ? `<strong>Fabric SKU:</strong> ${req.fabricSku}<br>` : ""}
+        ${req.numColors ? `<strong>No. of Colors:</strong> ${req.numColors}<br>` : ""}
+        <strong>Qty:</strong> ${req.qty || "-"}<br>
+        <strong>Expected Days:</strong> ${req.expectedDays || "-"}<br>
+        <strong>Benchmark Price:</strong> ${req.benchmarkPrice || "-"}<br>
+        <strong>Remarks:</strong> ${req.remarks || "-"}
+        <br><br>
+        <strong>Uploaded files:</strong><br>
+        ${
+          hasColorFile
+            ? `<a href="${req.colorFileUrl}" target="_blank" class="link">• Colour-wise qty file</a><br>`
+            : `<span class="muted">• No colour-wise qty file</span><br>`
+        }
+        ${
+          hasStdFile
+            ? `<a href="${req.stdFileUrl}" target="_blank" class="link">• Fabric standards file</a>`
+            : `<span class="muted">• No fabric standards file</span>`
+        }
+      `;
+    });
+
+    function validatePOForm() {
+      clearErrors([
+        "poRfqId", "poReqId","poJoNumber","poEasyEcomNo","poProductCode","poVendorName","poQty",
+        "poIssueDate","poCloserDate","poCost","poPaymentDays","poType","poDoc","poTnaLink",
+        "poInvoice","poSku","poGreige","poLab","poProd","poDispatch"
+      ]);
+
+      if (!document.getElementById("poRfqId").value.trim()) return markError("poRfqId", "Please select an RFQ.");
+      if (!document.getElementById("poReqId").value.trim()) return markError("poReqId", "Requisition ID is missing.");
+      if (!document.getElementById("poJoNumber").value.trim()) return markError("poJoNumber", "PO/JO Number is required.");
+      if (!document.getElementById("poEasyEcomNo").value.trim()) return markError("poEasyEcomNo", "EasyEcom PO Number is required.");
+      if (!document.getElementById("poProductCode").value.trim()) return markError("poProductCode", "Product Code is required.");
+      if (!document.getElementById("poVendorName").value.trim()) return markError("poVendorName", "Vendor Name is required.");
+      if (!document.getElementById("poQty").value.trim()) return markError("poQty", "PO Qty is required.");
+
+      // Multi-PO: PO Qty must not exceed the requisition's remaining qty
+      const selRfq = (state.rfqs || []).find(r => r.rfqId === document.getElementById("poRfqId").value);
+      if (selRfq && typeof selRfq.remainingQty === "number" && selRfq.totalQty > 0) {
+        const q = Number(document.getElementById("poQty").value);
+        if (q > selRfq.remainingQty) {
+          return markError("poQty", `PO Qty exceeds remaining quantity (${selRfq.remainingQty} of ${selRfq.totalQty}).`);
+        }
+      }
+      if (!document.getElementById("poIssueDate").value.trim()) return markError("poIssueDate", "PO Issue Date is required.");
+      if (!document.getElementById("poCloserDate").value.trim()) return markError("poCloserDate", "PO Closer Date is required.");
+      if (!document.getElementById("poCost").value.trim()) return markError("poCost", "PO Approved Cost is required.");
+      if (!document.getElementById("poPaymentDays").value.trim()) return markError("poPaymentDays", "Payment Days is required.");
+      if (!document.getElementById("poType").value.trim()) return markError("poType", "PO / JO Type is required.");
+
+      const fileInput = document.getElementById("poDoc");
+      if (!fileInput.files || !fileInput.files.length) return markError("poDoc", "Signed PO Document is required.");
+      if (!document.getElementById("poTnaLink").value.trim()) return markError("poTnaLink", "PO / TNA Link is required.");
+
+      const t = document.getElementById("poType").value;
+      if (t === "Fabric dyeing") {
+        const inv = document.getElementById("poInvoice");
+        if (!inv || !inv.value.trim()) return markError("poInvoice", "Fabric Invoice Serial No is required.");
+      }
+      if (t === "Fabric dyeing" || t === "Raw Fabric purchase" || t === "Finished Fabric purchase") {
+        const sku = document.getElementById("poSku");
+        if (!sku || !sku.value.trim()) return markError("poSku", "Fabric SKU Code is required.");
+        const g = document.getElementById("poGreige");
+        const l = document.getElementById("poLab");
+        const p = document.getElementById("poProd");
+        const d = document.getElementById("poDispatch");
+        if (!g || !g.value.trim()) return markError("poGreige", "Greige approval date is required.");
+        if (!l || !l.value.trim()) return markError("poLab", "Lab dip approval date is required.");
+        if (!p || !p.value.trim()) return markError("poProd", "Production sample approval date is required.");
+        if (!d || !d.value.trim()) return markError("poDispatch", "Expected dispatch date is required.");
+      }
+      return true;
+    }
+
+    document.getElementById("poSubmit").addEventListener("click", async () => {
+      showBusy(false);
+      try {
+        if (!validatePOForm()) return;
+        showBusy(true);
+        const fileInput = document.getElementById("poDoc");
+        const f = fileInput?.files?.[0];
+        if (!f) {
+          showBusy(false);
+          return markError("poDoc", "Signed PO Document is required.");
+        }
+        const data = await readFileAsDataURL(f);
+        const doc = { name: f.name, mimeType: f.type || "application/octet-stream", data };
+        const reqIdNow = document.getElementById("poReqId").value;
+        const reqNow = (state.requisitions || []).find(r => r.id === reqIdNow);
+        const requisitionDetail = reqNow ? buildRequisitionDetail(reqNow, true) : (document.getElementById("poPreview")?.innerText || "");
+
+        const payload = {
+          email: state.email,
+          rfqId: document.getElementById("poRfqId").value, 
+          requisitionId: reqIdNow,
+          requisitionDetail,
+          poJoNumber: document.getElementById("poJoNumber").value,
+          easyEcomPoNumber: document.getElementById("poEasyEcomNo").value,
+          poIssueDate: document.getElementById("poIssueDate").value,
+          poCloserDate: document.getElementById("poCloserDate").value,
+          productCode: document.getElementById("poProductCode").value,
+          vendorName: document.getElementById("poVendorName").value,
+          poQty: document.getElementById("poQty").value,
+          poApprovedCost: document.getElementById("poCost").value,
+          paymentDays: document.getElementById("poPaymentDays").value,
+          pojoType: document.getElementById("poType").value,
+          fabricInvoiceSerialNo: document.getElementById("poInvoice")?.value || "",
+          fabricSku: document.getElementById("poSku")?.value || "",
+          greigeApprovalDate: document.getElementById("poGreige")?.value || "",
+          labDipApprovalDate: document.getElementById("poLab")?.value || "",
+          productionSampleApprovalDate: document.getElementById("poProd")?.value || "",
+          expectedDispatchDate: document.getElementById("poDispatch")?.value || "",
+          signedPoDocument: doc,
+          poTnaLink: document.getElementById("poTnaLink").value,
+          remarks: document.getElementById("poRemarks").value || ""
+        };
+
+        google.script.run
+          .withSuccessHandler((res) => {
+            google.script.run
+              .withSuccessHandler((freshRfqs) => {
+                 state.rfqs = freshRfqs || []; 
+                 showBusy(false);
+                 showSuccessView("PO Submitted", `PO/JO Number: <b>${res?.poJoNumber || "-"}</b>`);
+              })
+              .getAvailableRFQs();
+          })
+          .withFailureHandler((err) => {
+            showBusy(false);
+            toast("PO submit failed", "error", err?.message || String(err));
+          })
+          .submitPODetail(payload);
+      } catch (err) {
+        showBusy(false);
+        toast("PO submit failed", "error", err?.message || String(err));
+      }
+    });
+  }
+
+  window.addEventListener("load", init);
+</script>
+  </body>
+</html>
