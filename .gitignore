@@ -4,3 +4,4 @@ node_modules/
 ARCHITECTURE.md
 CHANGELOG.md
 CLAUDE.md
+.env
